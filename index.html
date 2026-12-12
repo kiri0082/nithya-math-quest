@@ -59,6 +59,10 @@ input.ans:focus{outline:none;border-color:var(--accent)}
 .rv:last-child{border-bottom:0}
 .rv .n{font-weight:700;color:var(--accent)}
 .rv .yours{font-family:var(--mono);font-size:17px}
+.plane{display:block;width:100%;max-width:330px;height:auto;margin:10px 0 4px;border:1px solid var(--line);border-radius:10px}
+.grid100{max-width:230px}
+.rv .plane{max-width:190px}
+.res .plane{max-width:250px}
 .rv .yours.blank{color:var(--bad);font-family:inherit;font-weight:600}
 .rv a{font-size:14px;color:var(--accent)}
 .confirm{display:flex;gap:12px;align-items:flex-start;background:var(--warn-bg);border:1px solid #f0d49b;border-radius:12px;padding:14px 16px;margin-top:16px;font-size:17px;cursor:pointer}
@@ -196,7 +200,7 @@ h2.sect span{display:inline-block;transform:skew(8deg)}
   </div>
   <div class="tips"><b>Before you start:</b> work at a steady pace, write your steps on paper, and check each answer before moving on. Accuracy matters more than speed.</div>
   <div class="bar">
-    <div class="row"><span><b>⚡ Power</b> · <span id="progText">0 of 45 answered</span></span><span>Grade 6 · 30 math + 15 bonus</span></div>
+    <div class="row"><span><b>⚡ Power</b> · <span id="progText">0 answered</span></span><span id="mixLabel">Grade 6</span></div>
     <div class="track"><div class="fill" id="progFill"></div></div>
   </div>
   <div id="quiz"></div>
@@ -282,7 +286,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent;};
 function parseNum(s){
   if(s==null)return null;
-  s=String(s).trim().replace(/[\s,$]/g,'');
+  s=String(s).trim().replace(/[\s,$%]/g,'');
   if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s))return null;
   return Number(s);
 }
@@ -292,7 +296,7 @@ const DPLACES=['tenths','hundredths','thousandths'];
 const PEOPLE=[['Nithya','she','her'],['Ava','she','her'],['Liam','he','his'],['Priya','she','her'],['Noah','he','his'],['Zara','she','her'],['Ethan','he','his'],['Mei','she','her'],['Omar','he','his'],['Sofia','she','her'],['Arjun','he','his'],['Chloe','she','her']];
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 
-const TOPICS=[['pv','Place value'],['cmp','Comparing & ordering'],['rw','Rounding whole numbers'],['rd','Rounding decimals'],['fac','Factors'],['mul','Multiples'],['ops','Order of operations'],['wp','Multi-step word problems']];
+const TOPICS=[['pv','Place value'],['cmp','Comparing & ordering'],['rw','Rounding whole numbers'],['rd','Rounding decimals'],['pct','Percentages'],['fac','Factors'],['mul','Multiples'],['ops','Order of operations'],['cp','Coordinate plane'],['tr','Transformations'],['wp','Multi-step word problems']];
 const TNAME=Object.fromEntries(TOPICS);
 TNAME.gk='General knowledge';
 
@@ -1090,18 +1094,266 @@ function genGK(n){
   });
 }
 
+/* ---------------- COORDINATE PLANE, TRANSFORMATIONS, PERCENTAGES ---------------- */
+const sn=v=>v<0?'−'+Math.abs(v):String(v);
+const pt=(x,y)=>`(${sn(x)}, ${sn(y)})`;
+const nz=(a,b)=>{let v;do{v=R(a,b);}while(v===0);return v;};
+function parseCoord(s){
+  if(s==null)return null;
+  const t=String(s).replace(/[−–—]/g,'-').trim();
+  const m=t.match(/^\(?\s*(-?\d+)\s*(?:[,;]|\s)\s*(-?\d+)\s*\)?$/);
+  return m?[parseInt(m[1],10),parseInt(m[2],10)]:null;
+}
+function coordQ(o){
+  const [ax,ay]=o.answer,display=pt(ax,ay);
+  return Object.assign({type:'coord',hint:'Type it like (3, -2): x first, then y'},o,{display,correctInput:`(${ax}, ${ay})`,
+    check:g=>{const c=parseCoord(g);return !!c&&c[0]===ax&&c[1]===ay;},
+    diagnose:g=>{
+      if(!g||!String(g).trim())return 'You left this one blank.';
+      const c=parseCoord(g);if(!c)return 'Write the point as two whole numbers in brackets, x first, like (3, -2).';
+      const m=o.diag&&o.diag(c);if(m)return m;
+      if(c[0]===ay&&c[1]===ax&&ax!==ay)return 'You swapped x and y. The x-coordinate (left/right) always comes first, then y (up/down).';
+      if(c[0]===-ax&&c[1]===ay)return 'Check the sign of x: points to the left of the y-axis have a negative x.';
+      if(c[0]===ax&&c[1]===-ay)return 'Check the sign of y: points below the x-axis have a negative y.';
+      return null;
+    }});
+}
+function plane(o){
+  const Rg=o.R||6,S=22,M=20,W=2*M+2*Rg*S,X=x=>M+(x+Rg)*S,Y=y=>M+(Rg-y)*S;
+  let g=`<svg class="plane" viewBox="0 0 ${W} ${W}" role="img" aria-label="${esc(o.alt||'Coordinate grid')}" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${W}" fill="#fff"/>`;
+  for(let i=-Rg;i<=Rg;i++)g+=`<line x1="${X(i)}" y1="${Y(Rg)}" x2="${X(i)}" y2="${Y(-Rg)}" stroke="#e1e6f0"/><line x1="${X(-Rg)}" y1="${Y(i)}" x2="${X(Rg)}" y2="${Y(i)}" stroke="#e1e6f0"/>`;
+  g+=`<line x1="${X(-Rg)}" y1="${Y(0)}" x2="${X(Rg)}" y2="${Y(0)}" stroke="#3b2a6b" stroke-width="2"/><line x1="${X(0)}" y1="${Y(-Rg)}" x2="${X(0)}" y2="${Y(Rg)}" stroke="#3b2a6b" stroke-width="2"/>`;
+  g+=`<g font-family="system-ui,sans-serif" font-size="9" fill="#5d6876">`;
+  for(let i=-Rg;i<=Rg;i++){if(!i)continue;g+=`<text x="${X(i)}" y="${Y(0)+12}" text-anchor="middle">${sn(i)}</text><text x="${X(0)-4}" y="${Y(i)+3}" text-anchor="end">${sn(i)}</text>`;}
+  g+=`<text x="${X(0)-4}" y="${Y(0)+12}" text-anchor="end">0</text></g>`;
+  g+=`<text x="${X(Rg)+6}" y="${Y(0)+4}" font-size="13" font-style="italic" fill="#3b2a6b">x</text><text x="${X(0)+5}" y="${M-6}" font-size="13" font-style="italic" fill="#3b2a6b">y</text>`;
+  (o.polys||[]).forEach(p=>{
+    g+=`<polygon points="${p.pts.map(([x,y])=>X(x)+','+Y(y)).join(' ')}" fill="${p.color}" fill-opacity=".35" stroke="${p.color}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const cx=p.pts.reduce((s,q)=>s+q[0],0)/p.pts.length,cy=p.pts.reduce((s,q)=>s+q[1],0)/p.pts.length;
+    if(p.label)g+=`<text x="${X(cx)}" y="${Y(cy)+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#3b2a6b">${p.label}</text>`;
+  });
+  (o.points||[]).forEach(p=>{
+    g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" fill="${p.color||'#5b3cf0'}" stroke="#fff" stroke-width="1.5"/>`;
+    if(p.label)g+=`<text x="${X(p.x)+7}" y="${Y(p.y)-7}" font-size="14" font-weight="800" fill="${p.color||'#5b3cf0'}" stroke="#fff" stroke-width="3" paint-order="stroke">${p.label}</text>`;
+  });
+  return g+'</svg>';
+}
+const dirX=d=>d>0?'right':'left',dirY=d=>d>0?'up':'down';
+function genCPRead(){
+  let x,y;do{x=nz(-6,6);y=nz(-6,6);}while(x===y||x===-y);
+  const others=[];const used=new Set([x+','+y,y+','+x]);
+  others.push({x:y,y:x,label:'B',color:'#e0457b'});
+  while(others.length<2){const a=nz(-6,6),b=nz(-6,6);if(!used.has(a+','+b)){used.add(a+','+b);others.push({x:a,y:b,label:'C',color:'#1f9e8f'});}}
+  return coordQ({topic:'cp',
+    text:`What are the coordinates of point <b>A</b>?${plane({points:[{x,y,label:'A'},...others],alt:'Grid with points A, B and C'})}`,
+    plain:`What are the coordinates of point A? (A was at ${pt(x,y)})`,
+    answer:[x,y],
+    steps:[`Start at the origin (0, 0), where the axes cross.`,`Move along the x-axis until you are under or over A: ${Math.abs(x)} ${dirX(x)}, so x = ${sn(x)}.`,`Then move ${dirY(y)} ${Math.abs(y)} to reach A, so y = ${sn(y)}.`,`A is at <b>${pt(x,y)}</b>. Remember: x first (across), then y (up or down).`]});
+}
+function genCPQuadrant(){
+  const x=nz(-9,9),y=nz(-9,9),q=x>0&&y>0?'I':x<0&&y>0?'II':x<0?'III':'IV';
+  return choiceQ({topic:'cp',
+    text:`In which quadrant is the point <span class="expr">${pt(x,y)}</span>?`,
+    choices:['I','II','III','IV'].map(v=>({v,label:'Quadrant '+v})),answer:q,
+    steps:[`x = ${sn(x)} is ${x>0?'positive (right of the y-axis)':'negative (left of the y-axis)'}; y = ${sn(y)} is ${y>0?'positive (above the x-axis)':'negative (below the x-axis)'}.`,
+      `Quadrants are numbered counterclockwise from the top right: I (+, +), II (−, +), III (−, −), IV (+, −).`,`So the point is in <b>Quadrant ${q}</b>.`],
+    diag:()=>'Look at the signs: x tells you left or right, y tells you up or down. Quadrant I is top right, then go counterclockwise: II top left, III bottom left, IV bottom right.'});
+}
+function genCPWhich(){
+  let x,y;do{x=nz(-6,6);y=nz(-6,6);}while(Math.abs(x)===Math.abs(y));
+  const cands=[[x,y,'right'],[y,x,'swap'],[-x,y,'xsign'],[x,-y,'ysign']];
+  const labels=shuffle(['A','B','C','D']);
+  const pts=cands.map((c,i)=>({x:c[0],y:c[1],label:labels[i],kind:c[2]}));
+  const target=pts[0].label;
+  const why={swap:'x and y are swapped there. Go across first (x), then up or down (y).',xsign:'That point is on the wrong side of the y-axis. A negative x means left; a positive x means right.',ysign:'That point is on the wrong side of the x-axis. A negative y means down; a positive y means up.'};
+  return choiceQ({topic:'cp',
+    text:`Which point is at <span class="expr">${pt(x,y)}</span>?${plane({points:pts.map(p=>({x:p.x,y:p.y,label:p.label})),alt:'Grid with points A, B, C and D'})}`,
+    plain:`Which point is at ${pt(x,y)}?`,
+    choices:['A','B','C','D'].map(v=>({v,label:v})),answer:target,
+    steps:[`Start at (0, 0). Go ${Math.abs(x)} ${dirX(x)} along the x-axis.`,`Then go ${Math.abs(y)} ${dirY(y)}.`,`You land on point <b>${target}</b>.`],
+    diag:g=>{const p=pts.find(q=>q.label===g);return p&&why[p.kind]?why[p.kind]:null;}});
+}
+function genCPDistance(){
+  const horiz=Math.random()<.5,a=-R(1,6),b=R(1,6),c=nz(-6,6);
+  const [p,q]=horiz?[[a,c],[b,c]]:[[c,a],[c,b]],d=b-a;
+  return numQ({topic:'cp',
+    text:`How many units apart are the points <span class="expr">${pt(...p)}</span> and <span class="expr">${pt(...q)}</span>?`,
+    answer:d,
+    steps:[`Both points have the same ${horiz?'y':'x'}-coordinate (${sn(c)}), so they are on the same ${horiz?'horizontal':'vertical'} line.`,
+      `One is ${-a} unit${-a>1?'s':''} on one side of the ${horiz?'y':'x'}-axis and the other is ${b} unit${b>1?'s':''} on the other side.`,`Add the two distances: ${-a} + ${b} = <b>${d}</b> units.`],
+    diag:v=>{
+      if(eq(v,Math.abs(b+a))&&b+a!==d)return 'The points are on opposite sides of the axis, so add the two distances to the axis instead of subtracting.';
+      return 'Count the grid squares between the points, or add the distances from each point to the axis.';
+    }});
+}
+function genCPArea(){
+  const x1=-R(1,5),x2=R(1,5),y1=-R(1,5),y2=R(1,5),w=x2-x1,h=y2-y1;
+  return numQ({topic:'cp',
+    text:`A rectangle has corners at <span class="expr">${pt(x1,y2)}</span>, <span class="expr">${pt(x2,y2)}</span>, <span class="expr">${pt(x2,y1)}</span> and <span class="expr">${pt(x1,y1)}</span>. What is its area in square units?`,
+    answer:w*h,
+    steps:[`Width: from x = ${sn(x1)} to x = ${sn(x2)} is ${-x1} + ${x2} = ${w} units.`,`Height: from y = ${sn(y1)} to y = ${sn(y2)} is ${-y1} + ${y2} = ${h} units.`,`Area = width × height = ${w} × ${h} = <b>${w*h}</b> square units.`],
+    diag:v=>{
+      if(eq(v,2*(w+h)))return 'That\'s the perimeter (the distance around). Area is width × height.';
+      if(eq(v,w+h))return 'You added the width and height. Area is width × height.';
+      if(eq(v,(x2+x1)*(y2+y1))||eq(v,Math.abs((x2+x1)*(y2+y1))))return 'The corners are on both sides of the axes, so add the distances on each side to find the width and height.';
+      return 'Find the width and height by counting units between the corners, then multiply. Sketching the rectangle on grid paper helps.';
+    }});
+}
+function genTRTranslate(){
+  let x,y,dx,dy;do{x=R(-5,5);y=R(-5,5);dx=nz(-5,5);dy=nz(-5,5);}while(Math.abs(x+dx)>8||Math.abs(y+dy)>8);
+  const nx=x+dx,ny=y+dy;
+  return coordQ({topic:'tr',
+    text:`Point P${pt(x,y)} is translated <b>${Math.abs(dx)} unit${Math.abs(dx)>1?'s':''} ${dirX(dx)}</b> and <b>${Math.abs(dy)} unit${Math.abs(dy)>1?'s':''} ${dirY(dy)}</b>. What are the coordinates of its image P′?`,
+    answer:[nx,ny],
+    steps:[`${cap(dirX(dx))} ${Math.abs(dx)} changes x: ${sn(x)} ${dx>0?'+':'−'} ${Math.abs(dx)} = ${sn(nx)}.`,`${cap(dirY(dy))} ${Math.abs(dy)} changes y: ${sn(y)} ${dy>0?'+':'−'} ${Math.abs(dy)} = ${sn(ny)}.`,`P′ is at <b>${pt(nx,ny)}</b>.`],
+    diag:c=>{
+      if(c[0]===x-dx&&c[1]===ny)return `You moved the wrong way left/right. Moving ${dirX(dx)} ${dx>0?'adds to':'subtracts from'} x.`;
+      if(c[0]===nx&&c[1]===y-dy)return `You moved the wrong way up/down. Moving ${dirY(dy)} ${dy>0?'adds to':'subtracts from'} y.`;
+      if(c[0]===x+dy&&c[1]===y+dx)return 'You mixed up the moves. Left/right changes x; up/down changes y.';
+      return null;
+    }});
+}
+function genTRReflect(){
+  const x=nz(-6,6),y=nz(-6,6),ax=Math.random()<.5?'x':'y';
+  const ans=ax==='x'?[x,-y]:[-x,y],other=ax==='x'?[-x,y]:[x,-y];
+  return coordQ({topic:'tr',
+    text:`Point Q${pt(x,y)} is reflected in the <b>${ax}-axis</b>. What are the coordinates of its image Q′?${plane({points:[{x,y,label:'Q'}],alt:'Grid with point Q'})}`,
+    plain:`Point Q${pt(x,y)} is reflected in the ${ax}-axis. What are the coordinates of Q′?`,
+    answer:ans,
+    steps:[ax==='x'?'Reflecting in the x-axis flips the point straight up or down across the x-axis, like a mirror lying flat.':'Reflecting in the y-axis flips the point straight left or right across the y-axis, like a standing mirror.',
+      ax==='x'?`The x-coordinate stays ${sn(x)}; the y-coordinate changes sign: ${sn(y)} → ${sn(-y)}.`:`The y-coordinate stays ${sn(y)}; the x-coordinate changes sign: ${sn(x)} → ${sn(-x)}.`,`Q′ is at <b>${pt(...ans)}</b>, the same distance from the ${ax}-axis on the other side.`],
+    diag:c=>{
+      if(c[0]===other[0]&&c[1]===other[1])return `That's a reflection in the ${ax==='x'?'y':'x'}-axis. Reflecting in the ${ax}-axis changes only the sign of ${ax==='x'?'y':'x'}.`;
+      if(c[0]===-x&&c[1]===-y)return 'Both signs changed: that is a 180° rotation, not a reflection. A reflection in one axis changes only one coordinate.';
+      return null;
+    }});
+}
+function genTRRotate(){
+  let x,y;do{x=nz(-5,5);y=nz(-5,5);}while(Math.abs(x)===Math.abs(y));
+  const kind=pick(['180','cw','ccw']);
+  const rot={'180':[-x,-y],cw:[y,-x],ccw:[-y,x]};
+  const name={'180':'180°','cw':'90° clockwise','ccw':'90° counterclockwise'}[kind];
+  const rule={'180':'A 180° turn about the origin changes the sign of both coordinates: (x, y) → (−x, −y).','cw':'A 90° clockwise turn about the origin: (x, y) → (y, −x).','ccw':'A 90° counterclockwise turn about the origin: (x, y) → (−y, x).'}[kind];
+  const ans=rot[kind];
+  return coordQ({topic:'tr',
+    text:`Point R${pt(x,y)} is rotated <b>${name}</b> about the origin. What are the coordinates of its image R′?${plane({points:[{x,y,label:'R'},{x:0,y:0,color:'#3b2a6b'}],alt:'Grid with point R and the origin'})}`,
+    plain:`Point R${pt(x,y)} is rotated ${name} about the origin. What are the coordinates of R′?`,
+    answer:ans,
+    steps:[rule,`So R${pt(x,y)} → R′<b>${pt(...ans)}</b>.`,'Check: trace the grid on paper, put your pencil on the origin, and turn the paper. R should land on R′.'],
+    diag:c=>{
+      if(kind!=='180'&&c[0]===rot[kind==='cw'?'ccw':'cw'][0]&&c[1]===rot[kind==='cw'?'ccw':'cw'][1])return `That's the ${kind==='cw'?'counterclockwise':'clockwise'} turn. Clockwise is the way clock hands move.`;
+      if(kind!=='180'&&c[0]===-x&&c[1]===-y)return 'That is a half turn (180°). A 90° turn is only a quarter turn.';
+      if(kind==='180'&&(c[0]===rot.cw[0]&&c[1]===rot.cw[1]||c[0]===rot.ccw[0]&&c[1]===rot.ccw[1]))return 'That is only a quarter turn (90°). A 180° turn is a half turn: both signs change.';
+      if((c[0]===-x&&c[1]===y)||(c[0]===x&&c[1]===-y))return 'That is a reflection (a flip). A rotation turns the point around the origin.';
+      return null;
+    }});
+}
+function genTRIdentify(){
+  for(;;){
+    const a=R(2,3),b=R(1,3);if(a===b)continue;
+    const flipH=Math.random()<.5,flipV=Math.random()<.5;
+    const x0=R(1,6-a),y0=R(1,6-b);
+    let A=[[x0,y0],[x0+a,y0],[x0,y0+b]].map(([x,y])=>[flipH?x0+a-(x-x0)+0:x,flipV?y0+b-(y-y0):y]);
+    // move A into a random quadrant
+    const sx=pick([1,-1]),sy=pick([1,-1]);A=A.map(([x,y])=>[x*sx,y*sy]);
+    const type=pick(['Translation','Reflection','Rotation']);let B,detail;
+    if(type==='Translation'){const dx=R(-7,7),dy=R(-7,7);if(Math.abs(dx)+Math.abs(dy)<4)continue;B=A.map(([x,y])=>[x+dx,y+dy]);detail=`Every corner moved the same way: ${Math.abs(dx)?Math.abs(dx)+' '+dirX(dx):''}${dx&&dy?' and ':''}${Math.abs(dy)?Math.abs(dy)+' '+dirY(dy):''}. The shape slid without turning or flipping, so it is a <b>translation</b>.`;}
+    else if(type==='Reflection'){const ax=pick(['x','y']);B=A.map(([x,y])=>ax==='x'?[x,-y]:[-x,y]);detail=`Shape B is a mirror image of A across the ${ax}-axis: each corner is the same distance from the axis on the other side. The shape is flipped, so it is a <b>reflection</b>.`;}
+    else{B=A.map(([x,y])=>[-x,-y]);detail='Shape B is shape A turned halfway around (180°) about the origin. It is upside down but not flipped, so it is a <b>rotation</b>.';}
+    if(B.some(([x,y])=>Math.abs(x)>6||Math.abs(y)>6))continue;
+    if(A.some(([x,y])=>B.some(([u,v])=>u===x&&v===y)))continue;
+    return choiceQ({topic:'tr',
+      text:`Which transformation moves shape <b>A</b> onto shape <b>B</b>?${plane({polys:[{pts:A,color:'#5b3cf0',label:'A'},{pts:B,color:'#ff6fae',label:'B'}],alt:'Grid with triangles A and B'})}`,
+      plain:`Which transformation moves triangle A onto triangle B? (It was a ${type.toLowerCase()}.)`,
+      choices:['Translation','Reflection','Rotation'].map(v=>({v,label:v})),answer:type,
+      steps:[detail,'Remember: a translation slides, a reflection flips (mirror image), and a rotation turns.'],
+      diag:()=>'Look at the right-angle corner and the longest side. If B faces the same way, it slid (translation). If it is a mirror image, it flipped (reflection). If it is turned around, it rotated.'});
+  }
+}
+function genTRDescribe(){
+  let x,y,dx,dy;do{x=R(-5,5);y=R(-5,5);dx=nz(-6,6);dy=nz(-6,6);}while(Math.abs(dx)===Math.abs(dy)||Math.abs(x+dx)>8||Math.abs(y+dy)>8);
+  const d=(h,v)=>`${Math.abs(h)} ${dirX(h)}, ${Math.abs(v)} ${dirY(v)}`;
+  const right=d(dx,dy);
+  const opts=[right,d(-dx,dy),d(dx,-dy),`${Math.abs(dy)} ${dirX(dx)}, ${Math.abs(dx)} ${dirY(dy)}`];
+  return choiceQ({topic:'tr',
+    text:`Point A${pt(x,y)} is translated to A′${pt(x+dx,y+dy)}. Which translation is it?`,
+    choices:shuffle(opts).map(v=>({v,label:v})),answer:right,
+    steps:[`Change in x: ${sn(x+dx)} − ${sn(x)} = ${sn(dx)}, so ${Math.abs(dx)} ${dirX(dx)}.`,`Change in y: ${sn(y+dy)} − ${sn(y)} = ${sn(dy)}, so ${Math.abs(dy)} ${dirY(dy)}.`,`The translation is <b>${right}</b>.`],
+    diag:()=>'Subtract the old x from the new x to get the left/right move (positive = right), then do the same with y for up/down (positive = up).'});
+}
+function friendly(p){return {10:'10% is one tenth, so divide by 10.',20:'20% is one fifth, so divide by 5.',25:'25% is one quarter, so divide by 4.',50:'50% is one half, so divide by 2.',75:'75% is three quarters: divide by 4, then multiply by 3.',5:'5% is half of 10%: divide by 10, then halve it.'}[p]||`Find 10% first (divide by 10), then multiply by ${p/10}.`;}
+function genPctOf(){
+  const p=pick([10,20,25,50,75,5,15,30,40,60,80]),step=100/gcd(p,100);
+  let n;do{n=step*R(1,Math.floor(400/step));}while(n<20);
+  const ans=p*n/100;
+  return numQ({topic:'pct',
+    text:`What is <b>${p}%</b> of <b>${fmt(n)}</b>?`,answer:ans,
+    steps:[`${p}% means ${p} out of every 100.`,friendly(p),`${fmt(n)} × ${p} ÷ 100 = <b>${fmt(ans)}</b>.`],
+    diag:v=>{
+      if(eq(v,n*p))return 'You multiplied but forgot to divide by 100. Percent means "out of 100."';
+      if(eq(v,n/p)&&n%p===0)return `You divided by ${p}. To find ${p}%, multiply by ${p} and divide by 100.`;
+      if(eq(v,n-ans))return `That's the part that is left over (${100-p}%). The question asks for ${p}%.`;
+      return null;
+    }});
+}
+function genPctConvert(){
+  const kind=pick(['frac','dec','todec']);
+  if(kind==='frac'){
+    const d=pick([2,4,5,10,20,25,50]);let nn;do{nn=R(1,d-1);}while(gcd(nn,d)!==1&&d!==10);
+    const p=nn*100/d;
+    return numQ({topic:'pct',text:`Write <span class="expr">${nn}/${d}</span> as a percent.`,hint:'Type the number, like 40',answer:p,display:p+'%',
+      steps:[`To make the bottom 100, multiply by ${100/d}: ${nn}/${d} = ${nn*100/d}/100.`,`${nn*100/d} out of 100 is <b>${p}%</b>.`],
+      diag:v=>eq(v,nn/d)?'That\'s the decimal. To get a percent, multiply the decimal by 100.':'Make an equivalent fraction with 100 on the bottom. The top number is the percent.'});
+  }
+  const h=R(1,99),dec=h/100,ds=dec.toFixed(2).replace(/0$/,'').replace(/\.$/,'');
+  if(kind==='dec')return numQ({topic:'pct',text:`Write <span class="expr">${ds}</span> as a percent.`,hint:'Type the number, like 40',answer:h,display:h+'%',
+    steps:[`Multiply the decimal by 100 (move the decimal point 2 places right).`,`${ds} × 100 = <b>${h}%</b>.`],
+    diag:v=>eq(v,h/10)?'Move the decimal point two places to the right, not one.':eq(v,dec)?'That\'s still the decimal. Multiply by 100 to make it a percent.':null});
+  return numQ({topic:'pct',text:`Write <span class="expr">${h}%</span> as a decimal.`,answer:dec,display:ds,
+    steps:[`Divide the percent by 100 (move the decimal point 2 places left).`,`${h} ÷ 100 = <b>${ds}</b>.`],
+    diag:v=>eq(v,h/10)?'Move the decimal point two places to the left, not one.':eq(v,h)?'That\'s the percent. Divide by 100 to write it as a decimal.':null});
+}
+function genPctShaded(){
+  const n=R(7,93),cells=[...Array(100).keys()];
+  const S=20,G=10*S+2;let g=`<svg class="plane grid100" viewBox="0 0 ${G} ${G}" role="img" aria-label="10 by 10 grid with some squares shaded" xmlns="http://www.w3.org/2000/svg"><rect width="${G}" height="${G}" fill="#fff"/>`;
+  cells.forEach(i=>{const r=Math.floor(i/10),c=i%10;g+=`<rect x="${1+c*S}" y="${1+r*S}" width="${S}" height="${S}" fill="${i<n?'#ff9fd0':'#fff'}" stroke="#c9bbff"/>`;});
+  g+='</svg>';
+  return numQ({topic:'pct',text:`What percent of the grid is shaded?${g}`,plain:`What percent of a 10 × 10 grid is shaded? (${n} squares were shaded)`,hint:'Type the number, like 40',answer:n,display:n+'%',
+    steps:[`The grid has 10 × 10 = 100 squares.`,`Count the shaded squares: ${Math.floor(n/10)} full rows of 10 plus ${n%10} more = ${n}.`,`${n} out of 100 = <b>${n}%</b>.`],
+    diag:v=>eq(v,100-n)?'That\'s the unshaded part. Count the pink squares.':'Count full rows of 10 first, then the extra squares. Each square is 1%.'});
+}
+function genPctWord(){
+  if(Math.random()<.5){
+    let P,p;do{P=pick([20,30,40,50,60,80,90,120,150,200]);p=pick([10,20,25,30,40,50]);}while((P*p)%100);
+    const off=P*p/100,sale=P-off,item=pick(['video game','pair of sneakers','backpack','board game','hoodie']);
+    return numQ({topic:'pct',text:`A ${item} costs $${P}. It is on sale for <b>${p}% off</b>. What is the sale price?`,answer:sale,display:'$'+sale,
+      steps:[`Discount: ${p}% of $${P} = $${P} × ${p} ÷ 100 = $${off}.`,`Sale price: $${P} − $${off} = <b>$${sale}</b>.`],
+      diag:v=>eq(v,off)?'That\'s how much you save. Subtract it from the original price to get the sale price.':eq(v,P-p)?`You subtracted ${p} dollars, but it's ${p} percent. Find ${p}% of $${P} first.`:null});
+  }
+  let tot,k;do{tot=pick([10,20,25,50]);k=R(1,tot-1);}while((k*100)%tot);
+  const p=k*100/tot,[things,verb]=pick([['students in a class','walk to school'],['marbles in a bag','are blue'],['questions on a test','were answered correctly'],['trees in a park','are maple trees']]);
+  return numQ({topic:'pct',text:`There are ${tot} ${things}. ${k} of them ${verb}. What percent is that?`,hint:'Type the number, like 40',answer:p,display:p+'%',
+    steps:[`As a fraction: ${k}/${tot}.`,`Multiply top and bottom by ${100/tot} to get ${p}/100.`,`That is <b>${p}%</b>.`],
+    diag:v=>eq(v,k)?`That's the count. Turn ${k} out of ${tot} into "out of 100."`:eq(v,100-p)?'That\'s the percent that do not. Check what the question asks.':null});
+}
+
 /* ---------------- build a quiz ---------------- */
 function buildQuiz(){
   const Q=[];
-  Q.push(genPVDigit(),genPVDecimal(),genPVBuild());
+  // 36 math questions. Place value and rounding (already strong) trimmed to make room
+  // for percentages, the coordinate plane and transformations.
+  Q.push(genPVDigit(),pick([genPVDecimal,genPVBuild])());
   Q.push(genCmp2(),genCmp4());
-  const ks=shuffle([1,2,3,4,5]).slice(0,3),mw=shuffle(['carry','five',pick(['up','down'])]);
+  const ks=shuffle([1,2,3,4,5]).slice(0,2),mw=shuffle(['carry','five',pick(['up','down'])]);
   ks.forEach((k,i)=>Q.push(genRoundWhole(k,mw[i])));
   const md=shuffle(['carry','five',pick(['up','down'])]);
-  shuffle([0,1,2]).forEach((k,i)=>Q.push(genRoundDec(k,md[i])));
+  shuffle([0,1,2]).slice(0,2).forEach((k,i)=>Q.push(genRoundDec(k,md[i])));
+  Q.push(genPctOf(),pick([genPctConvert,genPctShaded])(),genPctWord());
   Q.push(genFacList(),genGCF(),genPrime(),genIsFactor());
   Q.push(genLCM(),genLCMWord(),...shuffle([genCommonMult,genIsMultiple,genFirstMultiples]).slice(0,2).map(f=>f()));
   shuffle(OPT).slice(0,6).forEach(t=>Q.push(genOps(t)));
+  Q.push(genCPRead(),...shuffle([genCPQuadrant,genCPWhich,genCPDistance,genCPArea]).slice(0,2).map(f=>f()));
+  Q.push(genTRIdentify(),...shuffle([genTRTranslate,genTRReflect,genTRRotate,genTRDescribe]).slice(0,2).map(f=>f()));
   shuffle(WP).slice(0,5).forEach(f=>Q.push(f()));
   Q.push(...genGK(15));
   return Q;
@@ -1257,7 +1509,14 @@ function syncCloud(){
   })();
   return syncing;
 }
-const MILESTONES={5:'5 done! Nice and steady! 🔥',10:'10! You\'re powering up! ⚡',15:'Halfway! Keep checking every step ✨',20:'20! Super focus mode! 💫',25:'Only 5 more math questions! 🌟',30:'Math done! Bonus round time 🧠',35:'Brain power rising! 💡',40:'Only 5 left. You\'ve got this! 🌟',45:'All 45 done! Now review like a pro 🔍'};
+function milestoneMsg(n,total,math){
+  if(n===total)return `All ${total} done! Now review like a pro 🔍`;
+  if(n===math)return 'Math done! Bonus round time 🧠';
+  if(total-n===5)return 'Only 5 left. You\'ve got this! 🌟';
+  if(Math.abs(n-total/2)<2.5)return 'Halfway! Keep checking every step ✨';
+  return pick([`${n} done! Nice and steady! 🔥`,`${n}! You're powering up! ⚡`,`${n}! Super focus mode! 💫`,`${n} done! Brain power rising! 💡`]);
+}
+const MILESTONES_UNUSED={5:'5 done! Nice and steady! 🔥',10:'10! You\'re powering up! ⚡',15:'Halfway! Keep checking every step ✨',20:'20! Super focus mode! 💫',25:'Only 5 more math questions! 🌟',30:'Math done! Bonus round time 🧠',35:'Brain power rising! 💡',40:'Only 5 left. You\'ve got this! 🌟',45:'All 45 done! Now review like a pro 🔍'};
 let lastMilestone=0;
 
 /* ---------------- state + rendering ---------------- */
@@ -1274,9 +1533,10 @@ $('#today').textContent=new Date().toLocaleDateString('en-CA',{weekday:'long',ye
 function inputHtml(q,i){
   if(q.type==='choice')return `<div class="choices${q.topic==='gk'?' gk':''}">${q.choices.map(c=>`<label class="choice"><input type="radio" name="c${i}" value="${esc(c.v)}" data-i="${i}"><span>${esc(c.label)}</span></label>`).join('')}</div>`;
   const hint=q.type==='list'?q.hint:(q.hint||'');
-  return `<input class="ans" data-i="${i}" ${q.type==='num'?'inputmode="decimal"':''} autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${q.type==='list'?'e.g. 1, 2, 3':'Your answer'}">${hint?`<div class="hint">${esc(hint)}</div>`:''}`;
+  return `<input class="ans" data-i="${i}" ${q.type==='num'?'inputmode="decimal"':''} autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${q.type==='list'?'e.g. 1, 2, 3':q.type==='coord'?'(x, y)':'Your answer'}">${hint?`<div class="hint">${esc(hint)}</div>`:''}`;
 }
 function renderQuiz(){
+  const mathN=quiz.filter(q=>q.topic!=='gk').length;$('#mixLabel').textContent=`Grade 6 · ${mathN} math + ${quiz.length-mathN} bonus`;
   let html='',last=null,stage=0;
   quiz.forEach((q,i)=>{
     if(q.topic!==last){
@@ -1291,9 +1551,9 @@ function updateProgress(){
   const n=answers.filter(a=>a&&String(a).trim()).length;
   $('#progText').textContent=`${n} of ${quiz.length} answered`;
   $('#progFill').style.width=(100*n/quiz.length)+'%';
-  const m=Math.floor(n/5)*5;
-  if(m>lastMilestone&&MILESTONES[m]){
-    lastMilestone=m;say(MILESTONES[m],m===quiz.length?'spin':'jump');
+  const mathN=quiz.filter(q=>q.topic!=='gk').length;
+  if(n>lastMilestone&&(n%5===0||n===mathN||n===quiz.length)){
+    lastMilestone=n;say(milestoneMsg(n,quiz.length,mathN),n===quiz.length?'spin':'jump');
     const tr=$('.track');tr.classList.remove('pulse');void tr.offsetWidth;tr.classList.add('pulse');
     const r=tr.getBoundingClientRect();burst(r.left+r.width*n/quiz.length,r.top+7,14,['✦','★','✧'],50);
   }
@@ -1377,7 +1637,7 @@ $('#showResults').onclick=()=>{
   const before=totalStars(hist),lvlBefore=levelOf(before);
   saveSeen(gkRes.map(r=>r.q.gkid));
   hist.push({ts:Date.now(),score,total:mathTotal,gk,secs:Math.round((Date.now()-started)/1000),topics,
-    missed:wrong.map(r=>({n:r.i+1,t:r.q.topic,q:strip(r.q.text),g:answerLabel(r.q,r.a)||'(blank)',c:r.q.display}))});
+    missed:wrong.map(r=>({n:r.i+1,t:r.q.topic,q:r.q.plain||strip(r.q.text),g:answerLabel(r.q,r.a)||'(blank)',c:r.q.display}))});
   saveHist(hist);
   syncCloud().then(ok=>{const el=$('#resCloud');if(el){el.textContent=ok?'☁ Saved to the cloud':'⚠ No internet: saved on this device. It will upload next time.';el.style.color=ok?'var(--good)':'var(--warn)';}});
   const earned=score+gk[0],after=before+earned,lvl=levelOf(after),form=formOf(lvl),evolved=form>formOf(lvlBefore);
@@ -1427,7 +1687,7 @@ $('#codeForm').onsubmit=async e=>{e.preventDefault();
     setKey(j.key);rememberParent(code);err.textContent='';unlockParent();
   }catch(x){err.style.color='';err.textContent='Could not check the code. The first time on each device needs an internet connection.';}
 };
-const SHORT={pv:'Place value',cmp:'Compare',rw:'Round whole',rd:'Round dec.',fac:'Factors',mul:'Multiples',ops:'Order of ops',wp:'Word probs'};
+const SHORT={pv:'Place value',cmp:'Compare',rw:'Round whole',rd:'Round dec.',pct:'Percent',fac:'Factors',mul:'Multiples',ops:'Order of ops',cp:'Coord. plane',tr:'Transform.',wp:'Word probs'};
 const cls=p=>p>=.8?'c-good':p>=.5?'c-mid':'c-bad';
 const mins=s=>s==null?'':`${Math.floor(s/60)}m ${String(s%60).padStart(2,'0')}s`;
 function renderSummary(){
