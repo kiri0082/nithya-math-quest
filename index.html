@@ -1,0 +1,1546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nithya's Math Practice</title>
+<style>
+:root{
+  --bg:#f5f3ee;--card:#ffffff;--ink:#1d2733;--muted:#5d6876;--line:#e2ddd2;
+  --accent:#2f62d0;--accent-soft:#e7eefc;--accent-ink:#ffffff;
+  --good:#1d7f47;--good-bg:#e4f3ea;--bad:#b93228;--bad-bg:#fbe9e7;--warn:#965a00;--warn-bg:#fff3dc;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 96px}
+h1{font-size:28px;margin:0 0 2px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 14px}
+.tips{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:12px 16px;margin:0 0 8px;font-size:16px}
+.tips b{color:var(--accent)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;margin:0 0 4px;border-bottom:1px solid var(--line)}
+.bar .row{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:6px}
+.track{height:10px;background:#e4dfd4;border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--accent);transition:width .25s}
+h2.sect{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:28px 0 6px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px 16px;margin:10px 0;scroll-margin-top:70px}
+.q.flash{box-shadow:0 0 0 3px var(--warn)}
+.qnum{font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.qtext{font-size:18px;margin:4px 0 12px}
+.expr{font-family:var(--mono);font-size:1.05em;background:#eef2f8;padding:1px 8px;border-radius:6px;white-space:nowrap}
+input.ans{font:inherit;font-size:19px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;width:100%;max-width:340px;background:#fff;color:var(--ink)}
+input.ans:focus{outline:none;border-color:var(--accent)}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice span{display:inline-block;min-width:52px;text-align:center;padding:8px 16px;border:2px solid var(--line);border-radius:999px;cursor:pointer;background:#fff;font-size:18px;font-family:var(--mono)}
+.choices.gk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choices.gk .choice span{display:block;text-align:left;border-radius:12px;font-family:inherit;font-size:16px;padding:10px 14px;height:100%}
+.cat{display:inline-block;margin-left:8px;font-size:11px;background:#fff1c9;color:#7a5200;border-radius:99px;padding:1px 8px;letter-spacing:.04em}
+.gkbanner{background:linear-gradient(135deg,#ffd84d,#ff9fd0);border:3px solid #3b2a6b;border-radius:16px;padding:12px 16px;margin:30px 0 4px;font-weight:800;color:#3b2a6b;box-shadow:0 5px 0 #3b2a6b}
+.gkbanner small{display:block;font-weight:600;font-size:14px}
+.backup{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:16px}
+.backup p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.okmsg{color:var(--good);font-weight:700;margin-top:8px}
+.cloud{display:inline-block;margin-top:10px;margin-left:6px;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.6);color:#fff;font-weight:700;border-radius:99px;padding:2px 10px;font-size:13px}
+.cloud.off{background:#fff3dc;color:#7a4b00;border-color:#f0d49b}
+.rescloud{font-size:14px;margin-top:6px;font-weight:600}
+@media (max-width:560px){.choices.gk{grid-template-columns:1fr}}
+.choice input:checked+span{border-color:var(--accent);background:var(--accent-soft);color:#173f99;font-weight:700}
+.choice input:focus-visible+span{outline:3px solid #9fbaf2}
+.btn{font:inherit;font-size:17px;font-weight:600;border:0;border-radius:12px;padding:12px 20px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.rv{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rv:last-child{border-bottom:0}
+.rv .n{font-weight:700;color:var(--accent)}
+.rv .yours{font-family:var(--mono);font-size:17px}
+.rv .yours.blank{color:var(--bad);font-family:inherit;font-weight:600}
+.rv a{font-size:14px;color:var(--accent)}
+.confirm{display:flex;gap:12px;align-items:flex-start;background:var(--warn-bg);border:1px solid #f0d49b;border-radius:12px;padding:14px 16px;margin-top:16px;font-size:17px;cursor:pointer}
+.confirm input{width:22px;height:22px;margin-top:3px;flex:none}
+.warnbox{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:10px 14px;font-weight:600;margin:10px 0}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.score .big{font-size:56px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.score .pct{font-size:22px;color:var(--muted)}
+.tbars{display:grid;grid-template-columns:minmax(120px,190px) 1fr 50px;gap:8px 12px;align-items:center;font-size:15px}
+.tbars .t{height:12px;background:#ebe6dc;border-radius:99px;overflow:hidden}
+.tbars .t div{height:100%;border-radius:99px}
+.res{border-radius:14px;padding:14px 18px;margin:10px 0;border:1px solid var(--line);background:var(--card)}
+.res.wrong{border-left:6px solid var(--bad)}
+.res.right{border-left:6px solid var(--good)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.05em}
+.tag.bad{background:var(--bad-bg);color:var(--bad)}
+.tag.good{background:var(--good-bg);color:var(--good)}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px 24px;margin:8px 0;font-size:16px}
+.ansrow b{font-family:var(--mono)}
+.mistake{background:var(--warn-bg);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:16px}
+.steps{margin:8px 0 0;padding-left:22px;font-size:16px}
+.steps li{margin:3px 0}
+.steps .after{font-family:var(--mono);color:var(--muted)}
+details summary{cursor:pointer;font-weight:600;color:var(--accent);margin:16px 0 6px}
+footer{margin-top:40px;text-align:center;font-size:13px}
+footer a{color:var(--muted)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#f0ece3;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td:first-child,th:first-child{text-align:left}
+tr.att{cursor:pointer}
+tr.att:hover td{background:#faf8f3}
+td.c-good{background:var(--good-bg);color:var(--good);font-weight:600}
+td.c-mid{background:var(--warn-bg);color:var(--warn);font-weight:600}
+td.c-bad{background:var(--bad-bg);color:var(--bad);font-weight:600}
+tr.avg td{font-weight:700;border-top:2px solid var(--ink)}
+tr.detail td{text-align:left;white-space:normal;background:#fbfaf7;font-size:14px}
+.detbox{position:sticky;left:10px;max-width:min(800px,calc(100vw - 72px))}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:130px}
+.stat .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.stat .v{font-size:24px;font-weight:700}
+.err{color:var(--bad);font-weight:600;margin-top:8px}
+/* ---------- anime layer ---------- */
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:22px 20px 20px;margin:0 0 14px;color:#fff;
+  background:repeating-conic-gradient(from 0deg at 88% 40%,rgba(255,255,255,.16) 0 2deg,transparent 2deg 10deg),linear-gradient(135deg,#5b3cf0 0%,#a94cf0 50%,#ff6fae 100%);
+  box-shadow:0 8px 0 #3b2a6b}
+.hero h1{font-size:34px;font-weight:900;letter-spacing:.01em;text-shadow:3px 3px 0 #3b2a6b,-1px -1px 0 #3b2a6b,1px -1px 0 #3b2a6b,-1px 1px 0 #3b2a6b}
+.hero .sub{color:#fff;opacity:.95;margin:4px 0 0;font-weight:600}
+.hero .lvl{display:inline-block;margin-top:10px;background:#ffd84d;color:#3b2a6b;font-weight:800;border-radius:99px;padding:3px 12px;font-size:14px;box-shadow:0 3px 0 #3b2a6b}
+.hero .star{position:absolute;color:#fff7c2;animation:twinkle 2.2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
+h2.sect{display:inline-block;background:#3b2a6b;color:#ffd84d;border-radius:8px;padding:4px 12px;transform:skew(-8deg);letter-spacing:.06em}
+h2.sect span{display:inline-block;transform:skew(8deg)}
+.fill{background:linear-gradient(90deg,#ffd84d,#ff6fae,#7f5cff);box-shadow:0 0 12px #ff6fae}
+.track{height:14px;border:2px solid #3b2a6b}
+.track.pulse{animation:pulse .7s ease}
+@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.03,1.4)}100%{transform:scale(1)}}
+.bar .row b{color:#7f3cd6}
+.buddy{position:fixed;right:10px;bottom:8px;width:118px;z-index:20;pointer-events:none}
+.buddy svg{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 0 rgba(59,42,107,.25))}
+.bubble{position:absolute;right:92px;bottom:78px;width:max-content;max-width:220px;background:#fff;border:3px solid #3b2a6b;border-radius:16px;padding:8px 12px;font-weight:800;font-size:15px;color:#3b2a6b;
+  opacity:0;transform:translateY(8px) scale(.9);transition:opacity .25s,transform .25s;box-shadow:3px 3px 0 #3b2a6b}
+.bubble:after{content:"";position:absolute;right:-12px;bottom:12px;border:8px solid transparent;border-left-color:#3b2a6b}
+.bubble.on{opacity:1;transform:none}
+.lumi{animation:bob 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.buddy.jump .lumi,.bigbuddy.jump .lumi{animation:jump .7s ease}
+@keyframes jump{0%{transform:none}30%{transform:translateY(-26px) scale(1.04,.96)}60%{transform:translateY(0) scale(1.1,.88)}100%{transform:none}}
+.buddy.spin .lumi,.bigbuddy.spin .lumi{animation:spin 1s ease}
+@keyframes spin{0%{transform:none}50%{transform:translateY(-30px) rotate(180deg)}100%{transform:rotate(360deg)}}
+.lumi .eyes-happy{display:none}
+.joy .lumi .eyes-happy{display:inline}
+.joy .lumi .eyes-open{display:none}
+.lumi .eyes-open{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.lumi .tail{animation:wag 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 100%}
+@keyframes wag{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}
+.hero-in{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.nextform{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);border-radius:14px;padding:6px 12px 6px 6px;color:#fff}
+.nextform .nf-art{position:relative;width:64px;flex:none}
+.nextform .nf-art svg{width:100%;height:auto;display:block;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.nextform .lock{position:absolute;right:-4px;bottom:0;font-size:16px;background:#fff;border-radius:99px;padding:1px 3px;box-shadow:0 2px 0 #3b2a6b}
+.nextform .nf-txt{display:flex;flex-direction:column;line-height:1.25;font-size:13px}
+.nextform .nf-txt b{font-size:16px}
+.nextform .nf-k{text-transform:uppercase;letter-spacing:.08em;font-size:11px;opacity:.9;font-weight:700}
+.nextform.big{background:#f3efff;border-color:#c9bbff;color:#3b2a6b;margin-top:10px;width:max-content;max-width:100%}
+.nextform.big .nf-art{width:80px}
+.lumi .wings{animation:flap 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.86) translateY(3px)}}
+.lumi .aura{animation:glow 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes glow{0%,100%{opacity:.5;transform:scale(.95)}50%{opacity:1;transform:scale(1.05)}}
+.spark{position:fixed;pointer-events:none;z-index:30;font-size:20px;font-weight:900;animation:fly .9s ease-out forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(var(--r));opacity:0}}
+.bigbuddy{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.bigbuddy svg{width:150px;height:auto}
+.bigbuddy .info{flex:1;min-width:200px}
+.form{font-size:22px;font-weight:900;color:#5b3cf0}
+.xp{height:14px;border:2px solid #3b2a6b;border-radius:99px;overflow:hidden;background:#efe9ff;margin:6px 0}
+.xp div{height:100%;background:linear-gradient(90deg,#ffd84d,#ff6fae);width:0;transition:width 1.2s ease .3s}
+.evolve{background:linear-gradient(90deg,#ffd84d,#ff9fd0);color:#3b2a6b;font-weight:900;border-radius:12px;padding:10px 14px;margin-top:10px;animation:pulse 1s ease 3}
+.btn{box-shadow:0 4px 0 #2a1f5c;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #2a1f5c}
+.btn.ghost{box-shadow:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:560px){
+  .buddy{width:84px}
+  .bubble{right:66px;bottom:56px;max-width:170px;font-size:13px}
+  .hero h1{font-size:28px}
+  .qtext{font-size:17px}
+  .score .big{font-size:44px}
+  .tbars{grid-template-columns:110px 1fr 44px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ============ QUIZ ============ -->
+<section id="quizView">
+  <div class="hero">
+    <span class="star" style="right:24px;top:14px;font-size:22px">✦</span>
+    <span class="star" style="right:70px;top:52px;font-size:14px;animation-delay:.7s">✦</span>
+    <span class="star" style="right:140px;top:18px;font-size:16px;animation-delay:1.3s">✦</span>
+    <div class="hero-in">
+      <div>
+        <h1>Math Quest ✨</h1>
+        <p class="sub">Nithya's daily training · <span id="today"></span></p>
+        <span class="lvl" id="heroLvl"></span> <span class="cloud" id="cloudChip">☁ Connecting…</span>
+      </div>
+      <div id="heroNext"></div>
+    </div>
+  </div>
+  <div class="tips"><b>Before you start:</b> work at a steady pace, write your steps on paper, and check each answer before moving on. Accuracy matters more than speed.</div>
+  <div class="bar">
+    <div class="row"><span><b>⚡ Power</b> · <span id="progText">0 of 45 answered</span></span><span>Grade 6 · 30 math + 15 bonus</span></div>
+    <div class="track"><div class="fill" id="progFill"></div></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="actions"><button class="btn" id="toReview">I'm done: review my answers →</button></div>
+</section>
+
+<!-- ============ REVIEW ============ -->
+<section id="reviewView" hidden>
+  <h1>Review your answers</h1>
+  <p class="sub">Read each question again and check your answer. If something looks wrong, go back and fix it.</p>
+  <div id="blankWarn"></div>
+  <div class="panel" id="reviewList"></div>
+  <label class="confirm"><input type="checkbox" id="confirmBox"><span>I have gone back over <b>every</b> answer and checked my work carefully for mistakes.</span></label>
+  <div class="actions">
+    <button class="btn ghost" id="backToQuiz">← Go back and fix answers</button>
+    <button class="btn" id="showResults" disabled>Show my results</button>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section id="resultsView" hidden>
+  <h1>Your results</h1>
+  <p class="sub" id="resDate"></p>
+  <div class="panel bigbuddy" id="bigBuddy"></div>
+  <div class="panel">
+    <div class="score"><span class="big" id="scoreBig"></span><span class="pct" id="scorePct"></span></div>
+    <p id="scoreMsg" style="margin:8px 0 0"></p>
+  </div>
+  <div class="panel"><h3 style="margin:0 0 12px">Score by topic</h3><div class="tbars" id="topicBars"></div></div>
+  <h2 class="sect" id="wrongHead">Learn from these</h2>
+  <div id="wrongList"></div>
+  <details id="rightWrap"><summary id="rightHead"></summary><div id="rightList"></div></details>
+  <div class="actions"><button class="btn" id="newQuiz">Start a new practice quiz</button></div>
+</section>
+
+<!-- ============ PARENT ============ -->
+<section id="parentView" hidden>
+  <h1>Parent summary</h1>
+  <div id="lockBox" class="panel">
+    <p style="margin:0 0 10px">Enter the parent code to see the progress history. The first time on each device, this also connects the device to the cloud (needs internet).</p>
+    <form id="codeForm" autocomplete="off">
+      <input class="ans" id="codeInput" type="password" inputmode="numeric" placeholder="Access code">
+      <button class="btn" type="submit" style="margin-left:6px">Open</button>
+    </form>
+    <div class="err" id="codeErr"></div>
+  </div>
+  <div id="summary" hidden>
+    <div class="stats" id="stats"></div>
+    <p class="sub">Each row is one completed quiz, newest first. Tap a row to see the questions she got wrong.</p>
+    <div class="tablewrap"><table id="histTable"></table></div>
+    <div class="actions"><button class="btn ghost" id="csvBtn">Download as CSV</button></div>
+    <div class="backup">
+      <h3 style="margin:0 0 6px">Backup &amp; restore</h3>
+      <p>Progress is saved to the cloud (your AWS account) after every quiz, and a copy is kept on this device in case the internet is down. You can still download a backup for safekeeping, and restore from a backup or from a CSV made by an older version of this file.</p><p id="cloudParent" style="font-weight:700"></p>
+      <button class="btn ghost" id="backupBtn">Download backup</button>
+      <label class="btn ghost" style="display:inline-block;margin-left:6px">Restore from file<input type="file" id="restoreFile" accept=".json,.csv,text/csv,application/json" hidden></label>
+      <div id="restoreMsg"></div>
+    </div>
+  </div>
+  <div class="actions"><button class="btn ghost" id="leaveParent">← Back to practice</button></div>
+</section>
+
+<footer><a href="#" id="parentLink">Parent area</a></footer>
+</div>
+<div class="buddy" id="buddy" aria-hidden="true"><div class="bubble" id="bubble"></div><div id="buddyArt"></div></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------------- helpers ---------------- */
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:3});
+const money=c=>'$'+(c/100).toFixed(2);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const factorsOf=n=>{const f=[];for(let i=1;i<=n;i++)if(n%i===0)f.push(i);return f;};
+const eq=(a,b)=>Math.abs(a-b)<1e-9;
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h.toString(16).padStart(8,'0');}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent;};
+function parseNum(s){
+  if(s==null)return null;
+  s=String(s).trim().replace(/[\s,$]/g,'');
+  if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s))return null;
+  return Number(s);
+}
+const PLACES=['ones','tens','hundreds','thousands','ten thousands','hundred thousands'];
+const PLACE1=['one','ten','hundred','thousand','ten thousand','hundred thousand'];
+const DPLACES=['tenths','hundredths','thousandths'];
+const PEOPLE=[['Nithya','she','her'],['Ava','she','her'],['Liam','he','his'],['Priya','she','her'],['Noah','he','his'],['Zara','she','her'],['Ethan','he','his'],['Mei','she','her'],['Omar','he','his'],['Sofia','she','her'],['Arjun','he','his'],['Chloe','she','her']];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+const TOPICS=[['pv','Place value'],['cmp','Comparing & ordering'],['rw','Rounding whole numbers'],['rd','Rounding decimals'],['fac','Factors'],['mul','Multiples'],['ops','Order of operations'],['wp','Multi-step word problems']];
+const TNAME=Object.fromEntries(TOPICS);
+TNAME.gk='General knowledge';
+
+/* ---------------- question builders ---------------- */
+function numQ(o){
+  const display=o.display!=null?o.display:fmt(o.answer);
+  return Object.assign({type:'num',hint:o.hint||''},o,{
+    display, correctInput:display,
+    check:g=>{const v=parseNum(g);return v!==null&&eq(v,o.answer);},
+    diagnose:g=>{
+      if(!g||!String(g).trim())return 'You left this one blank.';
+      const v=parseNum(g);
+      if(v===null)return 'That isn\'t a number the quiz can read. Type digits only, like 1250 or 3.75.';
+      return o.diag?o.diag(v):null;
+    }
+  });
+}
+function choiceQ(o){
+  const lab=v=>{const c=o.choices.find(c=>c.v===v);return c?c.label:v;};
+  return Object.assign({type:'choice'},o,{
+    display:lab(o.answer), correctInput:o.answer, label:lab,
+    check:g=>g===o.answer,
+    diagnose:g=>{if(!g)return 'You left this one blank.';return o.diag?o.diag(g):null;}
+  });
+}
+function parseList(s){
+  if(!s||!String(s).trim())return {ok:false,blank:true};
+  const parts=String(s).split(/[\s,;]+/).filter(Boolean);
+  const nums=parts.map(Number);
+  if(nums.some(n=>!Number.isInteger(n)))return {ok:false};
+  return {ok:true,set:[...new Set(nums)].sort((a,b)=>a-b)};
+}
+function listQ(o){
+  return Object.assign({type:'list'},o,{
+    display:o.answer.join(', '), correctInput:o.answer.join(', '),
+    check:g=>{const p=parseList(g);return p.ok&&p.set.length===o.answer.length&&p.set.every((v,i)=>v===o.answer[i]);},
+    diagnose:g=>{
+      const p=parseList(g);
+      if(p.blank)return 'You left this one blank.';
+      if(!p.ok)return 'Type whole numbers separated by commas, like 1, 2, 4.';
+      return o.diag?o.diag(p.set):null;
+    }
+  });
+}
+
+/* ---------------- PLACE VALUE ---------------- */
+function genPVDigit(){
+  for(;;){
+    const digs=[R(1,9)];for(let i=0;i<5;i++)digs.push(R(0,9));
+    const n=Number(digs.join(''));
+    const cand=[];
+    digs.forEach((d,i)=>{if(d!==0&&digs.filter(x=>x===d).length===1)cand.push(5-i);});
+    const good=cand.filter(p=>p>=2);
+    if(!good.length)continue;
+    const p=pick(good),d=digs[5-p],val=d*10**p;
+    return numQ({topic:'pv',
+      text:`What is the <b>value</b> of the digit <b>${d}</b> in <span class="expr">${fmt(n)}</span>?`,
+      answer:val,
+      steps:[`In ${fmt(n)}, the ${d} is in the <b>${PLACES[p]}</b> place.`,`Its value is ${d} × ${fmt(10**p)} = <b>${fmt(val)}</b>.`],
+      diag:v=>{
+        if(eq(v,d))return `${d} is the digit itself. The question asks for its <b>value</b>: the digit times its place (${PLACES[p]}).`;
+        if(eq(v,d*10**(p+1))||eq(v,d*10**(p-1)))return 'You were one place off. Count places from the right: ones, tens, hundreds, thousands, ten thousands, hundred thousands.';
+        return null;
+      }});
+  }
+}
+function genPVDecimal(){
+  for(;;){
+    const w=R(1,99),fd=[R(0,9),R(0,9),R(1,9)];
+    const all=String(w).split('').map(Number).concat(fd);
+    const cand=[0,1,2].filter(k=>fd[k]!==0&&all.filter(x=>x===fd[k]).length===1);
+    if(!cand.length)continue;
+    const k=pick(cand),d=fd[k],s=`${w}.${fd.join('')}`;
+    const valStr=(d/10**(k+1)).toFixed(k+1);
+    return numQ({topic:'pv',
+      text:`What is the <b>value</b> of the digit <b>${d}</b> in <span class="expr">${s}</span>?`,
+      hint:'Write it as a decimal, like 0.5',
+      answer:Number(valStr),display:valStr,
+      steps:[`In ${s}, the ${d} is in the <b>${DPLACES[k]}</b> place.`,`${d} ${DPLACES[k]} = <b>${valStr}</b>.`],
+      diag:v=>{
+        if(eq(v,d))return `${d} is the digit itself. Digits after the decimal point are worth less than 1, so give its value as a decimal.`;
+        if([0,1,2].some(j=>j!==k&&eq(v,d/10**(j+1))))return 'Check the place. After the decimal point the places go: tenths, hundredths, thousandths.';
+        return null;
+      }});
+  }
+}
+function genPVBuild(){
+  const top=pick([4,5]);
+  const rest=shuffle([...Array(top).keys()]).slice(0,R(2,3));
+  const ps=[top,...rest].sort((a,b)=>b-a);
+  const parts=ps.map(p=>({p,d:R(1,9)}));
+  const ans=parts.reduce((s,x)=>s+x.d*10**x.p,0);
+  const words=shuffle(parts).map(x=>`${x.d} ${x.d===1?PLACE1[x.p]:PLACES[x.p]}`);
+  const listTxt=words.slice(0,-1).join(', ')+' and '+words[words.length-1];
+  const squashed=Number(parts.map(x=>x.d).join(''));
+  return numQ({topic:'pv',
+    text:`What number is made of <b>${listTxt}</b>?`,
+    answer:ans,
+    steps:[...parts.map(x=>`${x.d} ${PLACES[x.p]} = ${fmt(x.d*10**x.p)}`),`Add them: <b>${fmt(ans)}</b>. Places with nothing in them get a 0.`],
+    diag:v=>{
+      if(eq(v,squashed))return 'You wrote the digits next to each other but forgot the 0 placeholders for the empty places.';
+      return 'Write each part as a number (for example 3 ten thousands = 30,000), then add them up.';
+    }});
+}
+
+/* ---------------- COMPARING ---------------- */
+function firstDiff(a,b){ // padded strings same whole part
+  const fa=a.split('.')[1],fb=b.split('.')[1];
+  for(let i=0;i<3;i++)if(fa[i]!==fb[i])return {i,da:fa[i],db:fb[i]};
+  return null;
+}
+function genCmp2(){
+  const w=R(0,20),d=R(2,9),kind=R(1,10);let a,b;
+  if(kind<=2){a=`${w}.${d}`;b=`${w}.${d}0`;}
+  else if(kind<=5){a=`${w}.${d}`;b=`${w}.0${R(1,9)}`;}
+  else{const e=R(0,d-1);a=`${w}.${d}`;b=`${w}.${e}${R(1,9)}`+(Math.random()<.5?String(R(1,9)):'');}
+  if(Math.random()<.5)[a,b]=[b,a];
+  const va=Math.round(parseFloat(a)*1000),vb=Math.round(parseFloat(b)*1000);
+  const ans=va>vb?'>':va<vb?'<':'=';
+  const pa=(va/1000).toFixed(3),pb=(vb/1000).toFixed(3);
+  const fd=firstDiff(pa,pb);
+  const steps=[`Give both numbers the same number of decimal places by adding zeros: ${pa} and ${pb}.`];
+  if(fd)steps.push(`The whole numbers match. Compare from left to right: in the <b>${DPLACES[fd.i]}</b> place, ${fd.da} ${fd.da>fd.db?'>':'<'} ${fd.db}.`);
+  else steps.push('Every digit matches, so the numbers are equal. Zeros at the end of a decimal don\'t change its value.');
+  steps.push(`So <b>${a} ${ans} ${b}</b>.`);
+  return choiceQ({topic:'cmp',
+    text:`Which sign makes this true? <span class="expr">${a} ☐ ${b}</span>`,
+    choices:[{v:'<',label:'<'},{v:'>',label:'>'},{v:'=',label:'='}],
+    answer:ans,steps,
+    diag:g=>ans==='='?'Adding a zero to the end of a decimal doesn\'t change its value: 0.5 and 0.50 are equal.'
+      :'More digits after the decimal point does not mean a bigger number. Add zeros so both have the same number of decimal places, then compare place by place from the left.'});
+}
+function genCmp4(){
+  const askMax=Math.random()<.5;let vals,isDec;
+  if(Math.random()<.5){
+    isDec=true;
+    for(;;){
+      const w=R(0,9),d1=R(1,9),d2=R(1,9);if(d1===d2)continue;
+      const c=shuffle([`${w}.${d1}`,`${w}.${d1}${d2}`,`${w}.0${d1}${d2}`,`${w}.${d2}${d1}`,`${w}.${d1}0${d2}`,`${w}.${d2}`]);
+      const seen=new Set();vals=[];
+      for(const s of c){const v=Math.round(parseFloat(s)*1000);if(!seen.has(v)){seen.add(v);vals.push(s);}if(vals.length===4)break;}
+      if(vals.length===4)break;
+    }
+  }else{
+    isDec=false;
+    for(;;){
+      const digs=[R(1,9)];for(let i=0;i<5;i++)digs.push(R(0,9));
+      const set=new Set([Number(digs.join(''))]);
+      let guard=0;
+      while(set.size<3&&guard++<50){
+        const i=R(0,4),j=R(i+1,5),c=digs.slice();[c[i],c[j]]=[c[j],c[i]];
+        if(c[0]!==0)set.add(Number(c.join('')));
+      }
+      const five=digs.slice();five.splice(R(1,5),1);
+      if(five[0]===0)continue;
+      set.add(Number(five.join('')));
+      if(set.size<4)continue;
+      vals=[...set].slice(0,4).map(String);break;
+    }
+  }
+  const num=s=>Number(s);
+  const sorted=vals.slice().sort((a,b)=>num(b)-num(a));
+  const ans=askMax?sorted[0]:sorted[3];
+  const show=s=>isDec?s:fmt(s);
+  const steps=[];
+  if(isDec)steps.push(`Add zeros so they all have 3 decimal places: ${vals.map(s=>num(s).toFixed(3)).join(', ')}.`);
+  else steps.push('Count the digits first: a number with fewer digits is smaller. Then compare place by place from the left.');
+  steps.push(`From greatest to least: ${sorted.map(show).join(' > ')}.`);
+  steps.push(`The ${askMax?'greatest':'least'} is <b>${show(ans)}</b>.`);
+  return choiceQ({topic:'cmp',
+    text:`Which number is the <b>${askMax?'greatest':'least'}</b>?`,
+    choices:shuffle(vals).map(s=>({v:s,label:show(s)})),
+    answer:ans,steps,
+    diag:()=>isDec?'Don\'t judge a decimal by how many digits it has. Line up the decimal points, add zeros, and compare tenths first, then hundredths, then thousandths.'
+      :'Compare the number of digits first, then compare place by place starting from the left.'});
+}
+
+/* ---------------- ROUNDING ---------------- */
+function roundInt(n,unit){const q=Math.floor(n/unit),r=n%unit;return (2*r>=unit?q+1:q)*unit;}
+function genRoundWhole(k,mode){
+  const digs=[R(1,9)];for(let i=0;i<5;i++)digs.push(R(0,9));
+  const idx=5-k;
+  if(mode==='carry'){digs[idx]=9;digs[idx+1]=R(5,9);}
+  else if(mode==='five')digs[idx+1]=5;
+  else if(mode==='down')digs[idx+1]=R(0,4);
+  if(digs[0]===0)digs[0]=1;
+  const n=Number(digs.join('')),unit=10**k,ans=roundInt(n,unit);
+  const d=digs[idx],e=digs[idx+1],q=Math.floor(n/unit);
+  return numQ({topic:'rw',
+    text:`Round <span class="expr">${fmt(n)}</span> to the nearest <b>${PLACE1[k]}</b>.`,
+    answer:ans,
+    steps:[`The digit in the <b>${PLACES[k]}</b> place is <b>${d}</b>.`,
+      `Look at the digit just to its right: <b>${e}</b>.`,
+      e>=5?`${e} is 5 or more, so round <b>up</b>${d===9?': the 9 becomes 10, so write 0 and carry 1 to the next place to the left.':`: ${d} becomes ${d+1}.`}`
+          :`${e} is less than 5, so the ${d} <b>stays the same</b>.`,
+      `Every digit to the right becomes 0: <b>${fmt(ans)}</b>.`],
+    diag:v=>{
+      for(let j=1;j<=5;j++)if(j!==k&&eq(v,roundInt(n,10**j))&&!eq(v,ans))return `You rounded to the nearest ${PLACE1[j]} instead of the nearest ${PLACE1[k]}.`;
+      if(e>=5&&eq(v,q*unit))return `You rounded down, but the digit to the right is ${e}. When it's 5 or more, round up.`;
+      if(e<5&&eq(v,(q+1)*unit))return `You rounded up, but the digit to the right is ${e}. When it's less than 5, the rounding digit stays the same.`;
+      if(Number.isInteger(v)&&v%unit!==0)return 'When you round, every digit to the right of the rounding place becomes 0.';
+      return null;
+    }});
+}
+function genRoundDec(k,mode){
+  let w=R(1,99);const f=[R(0,9),R(0,9),R(1,9)];
+  // k: 0 = whole number, 1 = tenth, 2 = hundredth
+  const setRound=v=>{if(k===0)w=w-(w%10)+v;else f[k-1]=v;};
+  const getRound=()=>k===0?w%10:f[k-1];
+  if(mode==='carry'){setRound(9);f[k]=R(5,9);}
+  else if(mode==='five')f[k]=5;
+  else if(mode==='down')f[k]=R(0,4);
+  if(f[2]===0)f[2]=R(1,9);
+  const s=`${w}.${f.join('')}`,nT=w*1000+f[0]*100+f[1]*10+f[2];
+  const unit=10**(3-k),ansT=roundInt(nT,unit),disp=(ansT/1000).toFixed(k);
+  const name=['whole number','tenth','hundredth'][k],pname=['ones','tenths','hundredths'][k];
+  const d=getRound(),e=f[k],q=Math.floor(nT/unit);
+  return numQ({topic:'rd',
+    text:`Round <span class="expr">${s}</span> to the nearest <b>${name}</b>.`,
+    answer:ansT/1000,display:disp,
+    steps:[`The digit in the <b>${pname}</b> place is <b>${d}</b>.`,
+      `Look at the digit just to its right: <b>${e}</b>.`,
+      e>=5?`${e} is 5 or more, so round <b>up</b>${d===9?': the 9 becomes 10, so write 0 and carry 1 to the place on its left.':`: ${d} becomes ${d+1}.`}`
+          :`${e} is less than 5, so the ${d} <b>stays the same</b>.`,
+      `Drop the digits after the ${name==='whole number'?'ones':name} place: <b>${disp}</b>.`],
+    diag:v=>{
+      const vT=Math.round(v*1000);
+      for(let j=0;j<=2;j++){const o=roundInt(nT,10**(3-j));if(j!==k&&vT===o&&o!==ansT)return `You rounded to the nearest ${['whole number','tenth','hundredth'][j]} instead of the nearest ${name}.`;}
+      if(e>=5&&vT===q*unit)return `You rounded down, but the next digit is ${e}. When it's 5 or more, round up.`;
+      if(e<5&&vT===(q+1)*unit)return `You rounded up, but the next digit is ${e}. When it's less than 5, the digit stays the same.`;
+      if(vT%unit!==0)return `Keep only ${k===0?'the whole number':k+' decimal place'+(k>1?'s':'')} in your answer.`;
+      return null;
+    }});
+}
+
+/* ---------------- FACTORS ---------------- */
+function pairsText(n){const p=[];for(let i=1;i*i<=n;i++)if(n%i===0)p.push(`${i} × ${n/i}`);return p.join(', ');}
+function genFacList(){
+  const n=pick([18,20,24,28,30,32,36,40,42,45,48,50,54,56,60,63,64,66,70,72,75,78,80,84,88,90,96,98,100]);
+  const ans=factorsOf(n);
+  return listQ({topic:'fac',
+    text:`List <b>all</b> the factors of <span class="expr">${n}</span>.`,
+    hint:'Separate them with commas, like 1, 2, 3',
+    answer:ans,
+    steps:[`Find factor pairs, starting at 1 and stopping when the pairs meet: ${pairsText(n)}.`,`Factors of ${n}: <b>${ans.join(', ')}</b>.`],
+    diag:set=>{
+      const miss=ans.filter(x=>!set.includes(x)),extra=set.filter(x=>!ans.includes(x));
+      const m=[];
+      if(miss.length)m.push(`You missed: <b>${miss.join(', ')}</b>.`);
+      if(extra.length)m.push(`Not factors of ${n}: <b>${extra.join(', ')}</b> (they don't divide ${n} evenly).`);
+      m.push('Tip: work in pairs (1 and '+n+', 2 and …) so you don\'t miss any.');
+      return m.join(' ');
+    }});
+}
+function genGCF(){
+  let g,a,b;
+  for(;;){g=R(2,12);a=R(2,9);b=R(2,9);if(a===b||gcd(a,b)!==1||Math.max(g*a,g*b)>120)continue;break;}
+  const x=g*a,y=g*b,fx=factorsOf(x),fy=factorsOf(y),common=fx.filter(f=>fy.includes(f));
+  const word=Math.random()<.5,[N,,pp]=pick(PEOPLE);
+  const text=word
+    ?`${N} has ${x} red beads and ${y} blue beads. ${cap(pp==='her'?'she':'he')} wants to make identical bracelet kits using <b>all</b> the beads, with the same number of red and the same number of blue beads in each kit. What is the <b>greatest</b> number of kits ${pp==='her'?'she':'he'} can make?`
+    :`What is the <b>greatest common factor (GCF)</b> of <span class="expr">${x}</span> and <span class="expr">${y}</span>?`;
+  const steps=[`Factors of ${x}: ${fx.join(', ')}`,`Factors of ${y}: ${fy.join(', ')}`,`Common factors: ${common.join(', ')}`,`The greatest common factor is <b>${g}</b>.`];
+  if(word)steps.push(`Each kit gets ${a} red and ${b} blue beads.`);
+  return numQ({topic:'fac',text,answer:g,steps,
+    diag:v=>{
+      if(v>0&&Number.isInteger(v)&&x%v===0&&y%v===0&&v<g)return `${v} is a common factor, but not the <b>greatest</b> one. List all the factors of both numbers and pick the biggest one they share.`;
+      if(v>0&&v%x===0&&v%y===0)return 'That\'s a common <b>multiple</b>. A factor can\'t be bigger than the smaller number.';
+      if(v>0&&Number.isInteger(v)&&((x%v===0)!==(y%v===0)))return `${v} is a factor of only one of the numbers. It has to divide both.`;
+      return null;
+    }});
+}
+const PRIMES=[29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
+const TRICKY=[21,27,33,39,49,51,57,63,69,77,81,87,91,93,95,99];
+function genPrime(){
+  const isP=Math.random()<.5,n=isP?pick(PRIMES):pick(TRICKY);
+  const f=factorsOf(n).find(x=>x>1&&x<n);
+  return choiceQ({topic:'fac',
+    text:`Is <span class="expr">${n}</span> a prime number or a composite number?`,
+    choices:[{v:'prime',label:'Prime'},{v:'composite',label:'Composite'}],
+    answer:isP?'prime':'composite',
+    steps:isP?[`Try dividing ${n} by 2, 3, 5 and 7: none of them divide evenly.`,`Its only factors are 1 and ${n}, so it is <b>prime</b>.`]
+             :[`${n} = ${f} × ${n/f}.`,`It has factors other than 1 and itself, so it is <b>composite</b>.`],
+    diag:()=>isP?'A prime number has exactly two factors: 1 and itself. Test 2, 3, 5 and 7 before deciding it\'s composite.'
+                :`Odd numbers can still be composite. Always test 3 and 7: for example 51 = 3 × 17 and 91 = 7 × 13.`});
+}
+function genIsFactor(){
+  const f=R(3,12),yes=Math.random()<.5,n=f*R(6,15)+(yes?0:R(1,f-1));
+  const q=Math.floor(n/f),r=n%f;
+  return choiceQ({topic:'fac',
+    text:`Is <b>${f}</b> a factor of <b>${n}</b>?`,
+    choices:[{v:'yes',label:'Yes'},{v:'no',label:'No'}],answer:yes?'yes':'no',
+    steps:[`${n} ÷ ${f} = ${q}${r?` remainder ${r}`:''}.`,yes?`No remainder, so ${f} <b>is</b> a factor of ${n}.`:`There is a remainder, so ${f} is <b>not</b> a factor of ${n}.`],
+    diag:()=>'A factor divides a number evenly, with no remainder. Do the division to check.'});
+}
+
+/* ---------------- MULTIPLES ---------------- */
+function lcmPair(){
+  for(;;){const a=R(2,12),b=R(2,12);if(a===b)continue;
+    const L=lcm(a,b);if(L>84||L===a||L===b)continue;
+    if(gcd(a,b)===1&&Math.random()<.7)continue;
+    return a<b?[a,b]:[b,a];}
+}
+function multList(a,L){const m=[];for(let x=a;x<=L;x+=a)m.push(x);return m;}
+function lcmDiag(a,b,L){
+  return v=>{
+    if(eq(v,a*b)&&a*b!==L)return `${a} × ${b} = ${a*b} is a common multiple, but not the <b>least</b>. List the multiples of both numbers and find the first one they share.`;
+    if(v>L&&Number.isInteger(v)&&v%a===0&&v%b===0)return `${v} is a common multiple, but there is a smaller one.`;
+    if(eq(v,gcd(a,b)))return `That's the greatest common <b>factor</b>. Here you need the smallest number that both ${a} and ${b} go into.`;
+    if(Number.isInteger(v)&&v>0&&(v%a===0)!==(v%b===0))return `${v} is a multiple of ${v%a===0?a:b} but not of ${v%a===0?b:a}.`;
+    return null;
+  };
+}
+function genLCM(){
+  const [a,b]=lcmPair(),L=lcm(a,b);
+  return numQ({topic:'mul',
+    text:`What is the <b>least common multiple (LCM)</b> of <span class="expr">${a}</span> and <span class="expr">${b}</span>?`,
+    answer:L,
+    steps:[`Multiples of ${a}: ${multList(a,L).join(', ')}`,`Multiples of ${b}: ${multList(b,L).join(', ')}`,`The first number in both lists is <b>${L}</b>.`],
+    diag:lcmDiag(a,b,L)});
+}
+function genLCMWord(){
+  const [a,b]=lcmPair(),L=lcm(a,b);
+  const ctx=pick([
+    `A green light flashes every ${a} seconds and a red light flashes every ${b} seconds. They just flashed together. In how many seconds will they next flash <b>at the same time</b>?`,
+    `Bus A leaves the station every ${a} minutes and Bus B every ${b} minutes. Both just left together. How many minutes until they next leave <b>at the same time</b>?`,
+    `Juice boxes come in packs of ${a} and straws come in packs of ${b}. What is the <b>smallest</b> number of juice boxes you can buy so that you have exactly the same number of straws?`,
+    `One drummer hits a drum every ${a} beats and another every ${b} beats. They both hit on beat 0. On what beat will they next hit <b>together</b>?`]);
+  return numQ({topic:'mul',text:ctx,answer:L,
+    steps:[`This is asking for the least common multiple of ${a} and ${b}.`,`Multiples of ${a}: ${multList(a,L).join(', ')}`,`Multiples of ${b}: ${multList(b,L).join(', ')}`,`The first number in both lists is <b>${L}</b>.`],
+    diag:v=>{const m=lcmDiag(a,b,L)(v);return m||'When two things repeat at different rates and you want them to line up, you need the <b>least common multiple</b>.';}});
+}
+function genCommonMult(){
+  let a,b,L;
+  for(;;){a=R(2,9);b=R(2,9);if(a===b)continue;L=lcm(a,b);if(L<=45&&L!==a&&L!==b)break;}
+  const right=L*R(1,2);
+  const pool=[];
+  for(let v=Math.max(4,right-30);v<=right+30;v++){if(v===right)continue;
+    const ma=v%a===0,mb=v%b===0;if(ma&&mb)continue;pool.push({v,t:ma?'a':mb?'b':'n'});}
+  const pickT=t=>{const c=pool.filter(p=>p.t===t);return c.length?pick(c).v:null;};
+  let opts=[pickT('a'),pickT('b'),pickT('n')].filter(v=>v!==null);
+  while(opts.length<3){const v=pick(pool).v;if(!opts.includes(v))opts.push(v);}
+  opts=shuffle([right,...opts]);
+  const yn=x=>x?'yes':'no';
+  return choiceQ({topic:'mul',
+    text:`Which number is a multiple of <b>both</b> ${a} and ${b}?`,
+    choices:opts.map(v=>({v:String(v),label:String(v)})),answer:String(right),
+    steps:[...opts.map(v=>`${v}: multiple of ${a}? ${yn(v%a===0)}. Multiple of ${b}? ${yn(v%b===0)}.`),`Only <b>${right}</b> is a multiple of both.`],
+    diag:g=>{const v=Number(g);return `${v} ${v%a===0?'is':'is not'} a multiple of ${a} and ${v%b===0?'is':'is not'} a multiple of ${b}. It has to be a multiple of both.`;}});
+}
+function genIsMultiple(){
+  const m=R(3,12),yes=Math.random()<.5,n=m*R(7,15)+(yes?0:R(1,m-1));
+  const q=Math.floor(n/m),r=n%m;
+  return choiceQ({topic:'mul',
+    text:`Is <b>${n}</b> a multiple of <b>${m}</b>?`,
+    choices:[{v:'yes',label:'Yes'},{v:'no',label:'No'}],answer:yes?'yes':'no',
+    steps:[`${n} ÷ ${m} = ${q}${r?` remainder ${r}`:''}.`,yes?`${m} × ${q} = ${n}, so <b>yes</b>, it's a multiple.`:`There's a remainder, so <b>no</b>. (${m} × ${q} = ${m*q} and ${m} × ${q+1} = ${m*(q+1)}.)`],
+    diag:()=>`A multiple of ${m} is what you get when you multiply ${m} by a whole number. Divide to check: no remainder means yes.`});
+}
+function genFirstMultiples(){
+  const m=R(6,12),ans=[1,2,3,4,5].map(i=>i*m);
+  return listQ({topic:'mul',
+    text:`List the <b>first five multiples</b> of <span class="expr">${m}</span>.`,
+    hint:'Separate them with commas',answer:ans,
+    steps:[ans.map((v,i)=>`${m} × ${i+1} = ${v}`).join(', '),`First five multiples: <b>${ans.join(', ')}</b>.`],
+    diag:set=>{
+      if(set.includes(0))return `Start at ${m} × 1 = ${m}, not 0.`;
+      const miss=ans.filter(x=>!set.includes(x)),extra=set.filter(x=>!ans.includes(x));
+      const p=[];if(miss.length)p.push(`Missing: <b>${miss.join(', ')}</b>.`);if(extra.length)p.push(`Shouldn't be there: <b>${extra.join(', ')}</b>.`);
+      if(set.length&&set.every(x=>m%x===0))p.push('Those are factors. Multiples are what you get when you multiply.');
+      return p.join(' ');
+    }});
+}
+
+/* ---------------- ORDER OF OPERATIONS ---------------- */
+const OPS={'+':(a,b)=>a+b,'−':(a,b)=>a-b,'×':(a,b)=>a*b,'÷':(a,b)=>a/b};
+const isOp=x=>typeof x==='string'&&x in OPS;
+function exprStr(t){return t.map(x=>typeof x==='number'?fmt(x):x).join(' ').replace(/\( /g,'(').replace(/ \)/g,')');}
+function evalSteps(tokens,mode){
+  let t=tokens.slice();
+  if(mode==='nobr')t=t.filter(x=>x!=='('&&x!==')');
+  const steps=[];let guard=0;
+  while(t.length>1&&guard++<60){
+    let open=-1,lo=0,hi=t.length,inBr=false;
+    for(let i=0;i<t.length;i++){if(t[i]==='(')open=i;else if(t[i]===')'){lo=open+1;hi=i;inBr=true;break;}}
+    let j=-1;
+    if(mode==='ltr'){for(let i=lo;i<hi;i++)if(isOp(t[i])){j=i;break;}}
+    else{for(let i=lo;i<hi;i++)if(t[i]==='×'||t[i]==='÷'){j=i;break;}
+      if(j<0)for(let i=lo;i<hi;i++)if(t[i]==='+'||t[i]==='−'){j=i;break;}}
+    if(j<0)break;
+    const a=t[j-1],b=t[j+1],op=t[j],v=OPS[op](a,b);
+    t=t.slice(0,j-1).concat([v],t.slice(j+2));
+    for(let i=0;i+2<t.length;i++)if(t[i]==='('&&typeof t[i+1]==='number'&&t[i+2]===')')t.splice(i,3,t[i+1]);
+    const label=inBr?'Brackets first':(op==='×'||op==='÷')?'Multiply / divide (left to right)':'Add / subtract (left to right)';
+    steps.push({label,a,b,op,v,after:exprStr(t)});
+  }
+  return {value:t[0],steps};
+}
+const OPT=[
+  ()=>[R(2,40),'+',R(2,9),'×',R(2,9)],
+  ()=>{const b=R(2,9),c=R(2,9);return [b*c+R(2,40),'−',b,'×',c];},
+  ()=>[R(2,9),'×',R(2,9),'+',R(2,9),'×',R(2,9)],
+  ()=>{const a=R(2,15),b=R(2,15),c=R(2,6);return ['(',a,'+',b,')','×',c,'−',R(1,(a+b)*c-1)];},
+  ()=>{const d=R(1,9);return [R(2,30),'+',R(2,9),'×','(',d+R(2,8),'−',d,')'];},
+  ()=>{const b=R(2,9);return [b*R(2,12),'÷',b,'+',R(2,9),'×',R(2,9)];},
+  ()=>{const c=R(2,6),q=R(2,9),d=R(2,6);return [q*d+R(1,40),'−',c*q,'÷',c,'×',d];},
+  ()=>{for(;;){const d=R(1,9),k=R(2,8),b=R(2,9),ds=[2,3,4,5,6].filter(e=>(b*k)%e===0);if(!ds.length)continue;return [R(2,30),'+',b,'×','(',d+k,'−',d,')','÷',pick(ds)];}},
+  ()=>{const c=R(2,9),q=R(2,9),b=R(1,20);return ['(',b+c*q,'−',b,')','÷',c,'+',R(2,9),'×',R(2,9)];},
+  ()=>{const e=R(2,9);return [R(2,9),'×','(',R(2,9),'+',R(2,9),')','−',e*R(2,9),'÷',e];},
+  ()=>{const a=R(3,9),b=R(2,a-1);return [R(10,60),'−','(',a,'−',b,')','×',R(2,8)];},
+];
+function validOps(t){
+  const r=evalSteps(t,'correct');
+  return Number.isInteger(r.value)&&r.value>=0&&r.steps.every(s=>Number.isInteger(s.v)&&s.v>=0);
+}
+function genOps(tmpl){
+  let t;do{t=tmpl();}while(!validOps(t));
+  const r=evalSteps(t,'correct'),ltr=evalSteps(t,'ltr').value,nobr=t.includes('(')?evalSteps(t,'nobr').value:null;
+  return numQ({topic:'ops',
+    text:`Calculate: <span class="expr">${exprStr(t)}</span>`,
+    answer:r.value,
+    stepsHtml:r.steps.map(s=>`<b>${s.label}:</b> ${fmt(s.a)} ${s.op} ${fmt(s.b)} = ${fmt(s.v)} <span class="after">→ ${s.after}</span>`),
+    steps:[],
+    diag:v=>{
+      if(ltr!==r.value&&eq(v,ltr))return 'It looks like you worked straight from left to right. Do × and ÷ <b>before</b> + and −.';
+      if(nobr!==null&&nobr!==r.value&&eq(v,nobr))return 'It looks like you skipped the brackets. Always work out what\'s inside the brackets first.';
+      return 'Order: <b>B</b>rackets → <b>× and ÷</b> (left to right) → <b>+ and −</b> (left to right). Compare your work with each step below.';
+    }});
+}
+
+/* ---------------- WORD PROBLEMS ---------------- */
+function partialDiag(parts,fallback){
+  return v=>{for(const p of parts)if(eq(v,p[0]))return p[1];return fallback||'Re-read the question: what exactly is it asking for? Then check each step below.';};
+}
+const WP=[
+  function change(){
+    const [N,s,pp]=pick(PEOPLE);
+    const items=shuffle([['notebook',[175,225,250,275,325]],['pen',[85,95,120,135]],['eraser',[45,60,75]],['glue stick',[130,150,190]],['ruler',[110,140,160]]]).slice(0,2);
+    for(;;){
+      const n1=R(2,4),n2=R(2,5),p1=pick(items[0][1]),p2=pick(items[1][1]),bill=pick([2000,2000,5000]);
+      const c1=n1*p1,c2=n2*p2,tot=c1+c2;if(tot>=bill-100)continue;
+      const ch=bill-tot;
+      return numQ({topic:'wp',
+        text:`${N} buys ${n1} ${items[0][0]}s for ${money(p1)} each and ${n2} ${items[1][0]}s for ${money(p2)} each. ${cap(s)} pays with a ${money(bill)} bill. How much change should ${s} get?`,
+        hint:'Answer in dollars, like 4.35',
+        answer:ch/100,display:money(ch),
+        steps:[`${items[0][0]}s: ${n1} × ${money(p1)} = ${money(c1)}`,`${items[1][0]}s: ${n2} × ${money(p2)} = ${money(c2)}`,`Total cost: ${money(c1)} + ${money(c2)} = ${money(tot)}`,`Change: ${money(bill)} − ${money(tot)} = <b>${money(ch)}</b>`],
+        diag:partialDiag([[tot/100,'That\'s the total cost. The question asks for the <b>change</b>, so subtract it from the bill.'],[(bill-c1)/100,`You forgot to pay for the ${items[1][0]}s.`],[(bill-c2)/100,`You forgot to pay for the ${items[0][0]}s.`],[(bill-p1-p2)/100,'You only paid for one of each item. Multiply each price by how many were bought.']])});
+    }
+  },
+  function teams(){
+    for(;;){
+      const c=R(3,6),st=R(20,30),tot=c*st,ts=[4,5,6,7,8,9,10,12].filter(t=>tot%t===0);
+      if(!ts.length)continue;const t=pick(ts),k=tot/t;
+      return numQ({topic:'wp',
+        text:`A school has ${c} Grade 6 classes with ${st} students in each class. For sports day, all the students are put into teams of ${t}. How many teams are there?`,
+        answer:k,
+        steps:[`Total students: ${c} × ${st} = ${tot}`,`Teams: ${tot} ÷ ${t} = <b>${k}</b>`],
+        diag:partialDiag([[tot,'That\'s the number of students. Now divide them into teams.'],[st/t,'You only used one class. First find how many students there are in all classes.']])});
+    }
+  },
+  function saving(){
+    const [N,s]=pick(PEOPLE),item=pick(['bike','keyboard','art set','scooter','telescope']);
+    const have=R(10,40),a=R(5,15),w=R(4,10),X=have+a*w+R(10,60);const need=X-have-a*w;
+    return numQ({topic:'wp',
+      text:`${N} wants a ${item} that costs $${X}. ${cap(s)} already has $${have} and saves $${a} every week. After ${w} weeks, how much <b>more</b> money does ${s} need?`,
+      answer:need,display:'$'+need,
+      steps:[`Saved over ${w} weeks: ${w} × $${a} = $${a*w}`,`Total money: $${have} + $${a*w} = $${have+a*w}`,`Still needed: $${X} − $${have+a*w} = <b>$${need}</b>`],
+      diag:partialDiag([[have+a*w,'That\'s how much money there is. Subtract it from the price to find how much more is needed.'],[X-a*w,`Don't forget the $${have} already saved.`],[X-have,'You forgot to include the weekly savings.']])});
+  },
+  function boxes(){
+    const [N,s]=pick(PEOPLE);
+    for(;;){
+      const b=R(3,6),k=R(12,24),p=pick([6,8,10,12]),tot=b*k,q=Math.floor(tot/p),r=tot%p;if(r===0&&Math.random()<.7)continue;
+      return numQ({topic:'wp',
+        text:`${N} bakes ${b} batches of cookies with ${k} cookies in each batch. ${cap(s)} packs them into boxes that hold ${p} cookies each. How many boxes can ${s} fill <b>completely</b>?`,
+        answer:q,
+        steps:[`Total cookies: ${b} × ${k} = ${tot}`,`${tot} ÷ ${p} = ${q}${r?` remainder ${r}`:''}`,`So <b>${q}</b> full boxes${r?` (with ${r} cookies left over)`:''}.`],
+        diag:partialDiag([[tot,'That\'s the total number of cookies. Now divide them into boxes.'],[q+1,'A box that isn\'t full doesn\'t count. Use only the full boxes.'],[Math.floor(k/p),'You used only one batch. Find the total number of cookies first.']])});
+    }
+  },
+  function tickets(){
+    const A=R(20,60),x=pick([8,10,12,15]),C=R(20,80),y=pick([4,5,6]),got=A*x+C*y,E=5*R(10,Math.floor((got-20)/5)),p=got-E;
+    return numQ({topic:'wp',
+      text:`The school play sold ${A} adult tickets at $${x} each and ${C} student tickets at $${y} each. It cost $${E} to put on the play. How much money did the play make <b>after</b> paying the costs?`,
+      answer:p,display:'$'+fmt(p),
+      steps:[`Adult tickets: ${A} × $${x} = $${A*x}`,`Student tickets: ${C} × $${y} = $${C*y}`,`Money collected: $${A*x} + $${C*y} = $${got}`,`After costs: $${got} − $${E} = <b>$${fmt(p)}</b>`],
+      diag:partialDiag([[got,'That\'s the money collected. Subtract the costs.'],[(A+C)*x-E,'Adults and students pay different prices. Work out each group separately.'],[A*x-E,'You forgot the student tickets.'],[C*y-E,'You forgot the adult tickets.']])});
+  },
+  function garden(){
+    for(;;){
+      const l=R(4,15),w=R(3,10),cs=[2,3,4,5,6].filter(c=>(l*w)%c===0&&c<l*w);if(!cs.length)continue;
+      const c=pick(cs),bags=l*w/c,per=2*(l+w);
+      return numQ({topic:'wp',
+        text:`A rectangular garden is ${l} m long and ${w} m wide. One bag of soil covers ${c} m². How many bags are needed to cover the whole garden?`,
+        answer:bags,
+        steps:[`Area = length × width = ${l} × ${w} = ${l*w} m²`,`Bags: ${l*w} ÷ ${c} = <b>${bags}</b>`],
+        diag:partialDiag([[l*w,'That\'s the area. Now divide by how much one bag covers.'],[per,'That\'s the perimeter (the distance around). Covering the ground needs the <b>area</b>: length × width.'],[per/c,'You used the perimeter. Covering the ground needs the <b>area</b>: length × width.']])});
+    }
+  },
+  function stickers(){
+    const [N,s]=pick(PEOPLE);
+    for(;;){
+      const f=R(3,6),p=R(3,6),k=R(8,12),tot=p*k,r=R(2,Math.floor((tot-2)/f)),g=tot-f*r;if(g<2||g>tot/2)continue;
+      return numQ({topic:'wp',
+        text:`${N} buys ${p} packs of stickers with ${k} stickers in each pack. ${cap(s)} keeps ${g} stickers and shares the rest equally among ${f} friends. How many stickers does each friend get?`,
+        answer:r,
+        steps:[`Total stickers: ${p} × ${k} = ${tot}`,`After keeping ${g}: ${tot} − ${g} = ${tot-g}`,`Each friend: ${tot-g} ÷ ${f} = <b>${r}</b>`,`As one expression: (${p} × ${k} − ${g}) ÷ ${f} = ${r}`],
+        diag:partialDiag([[tot-g,'That\'s how many stickers are left to share. Now divide among the friends.'],[tot,'That\'s the total. Take away the kept stickers, then share.']],'Order matters here: find the total, subtract the stickers kept, <b>then</b> divide.')});
+    }
+  },
+  function shopping(){
+    const [N]=pick(PEOPLE),p=pick([235,275,315,345,190]),q=pick([85,65,120,45]),n=R(2,5),m=R(3,6),tot=n*p+m*q;
+    return numQ({topic:'wp',
+      text:`Sketchbooks cost ${money(p)} each and markers cost ${money(q)} each. ${N} buys ${n} sketchbooks and ${m} markers. What is the total cost?`,
+      hint:'Answer in dollars, like 12.40',
+      answer:tot/100,display:money(tot),
+      steps:[`Sketchbooks: ${n} × ${money(p)} = ${money(n*p)}`,`Markers: ${m} × ${money(q)} = ${money(m*q)}`,`Total: ${money(n*p)} + ${money(m*q)} = <b>${money(tot)}</b>`],
+      diag:partialDiag([[(p+q)/100,'You added one of each. Multiply each price by how many were bought.'],[n*p/100,'You forgot the markers.'],[m*q/100,'You forgot the sketchbooks.'],[(n+m)*(p+q)/100,'Multiply each price by its own quantity, not the total number of items.']],'Line up the decimal points when you add money, and check each multiplication.')});
+  },
+  function cycling(){
+    const d=R(12,35),x=R(3,6),y=R(5,20),T=d*x+y+R(10,60),left=T-d*x-y;
+    return numQ({topic:'wp',
+      text:`A cycling trip is ${T} km long. The riders cover ${d} km each day for ${x} days, then ${y} km on the next day. How many kilometres are <b>left</b>?`,
+      answer:left,
+      steps:[`First ${x} days: ${x} × ${d} = ${d*x} km`,`Total ridden: ${d*x} + ${y} = ${d*x+y} km`,`Left: ${T} − ${d*x+y} = <b>${left}</b> km`],
+      diag:partialDiag([[d*x+y,'That\'s the distance already ridden. Subtract it from the trip length.'],[T-d*x,`You forgot the ${y} km from the last day.`],[T-d-y,`They rode ${d} km on <b>each</b> of ${x} days. Multiply first.`]])});
+  },
+  function buses(){
+    for(;;){
+      const s=R(70,160),b=pick([24,30,36,40,48]),c=pick([150,175,200,225,250]);if(s%b===0)continue;
+      const nb=Math.ceil(s/b);
+      return numQ({topic:'wp',
+        text:`${s} students are going on a field trip. Each bus holds ${b} students and costs $${c} to rent. What is the total cost of the buses?`,
+        answer:nb*c,display:'$'+fmt(nb*c),
+        steps:[`${s} ÷ ${b} = ${Math.floor(s/b)} remainder ${s%b}`,`The ${s%b} extra students still need a seat, so you need <b>${nb}</b> buses.`,`Cost: ${nb} × $${c} = <b>$${fmt(nb*c)}</b>`],
+        diag:partialDiag([[Math.floor(s/b)*c,`Not enough buses! ${s%b} students would be left behind. Round <b>up</b> to ${nb} buses.`],[nb,'That\'s the number of buses. Now find what they cost.'],[s*c,'Each bus costs that much, not each student. Work out the number of buses first.']])});
+    }
+  },
+];
+
+const GK=[
+// [category, question, correct, wrong1, wrong2, wrong3, fact]
+['Science','What gas do plants take in from the air to make their food?','Carbon dioxide','Oxygen','Nitrogen','Helium','Plants take in carbon dioxide and give off oxygen during photosynthesis.'],
+['Science','At sea level, water boils at what temperature?','100 °C','50 °C','90 °C','212 °C','Water boils at 100 °C, which is the same as 212 °F.'],
+['Science','What is the chemical symbol for gold?','Au','Go','Gd','Ag','Au comes from the Latin word "aurum." Ag is the symbol for silver.'],
+['Science','Which state of matter has a fixed volume but takes the shape of its container?','Liquid','Solid','Gas','Plasma','A liquid keeps its volume but flows to fit whatever container it is in.'],
+['Science','What force pulls objects toward the centre of the Earth?','Gravity','Magnetism','Friction','Inertia','Gravity is why a dropped ball falls to the ground.'],
+['Science','What is H₂O better known as?','Water','Salt','Hydrogen gas','Air','Each water molecule has 2 hydrogen atoms and 1 oxygen atom.'],
+['Science','Which part of a plant soaks up water from the soil?','Roots','Leaves','Flowers','Petals','Roots absorb water and minerals and also hold the plant in place.'],
+['Science','Sound travels fastest through which kind of material?','Solids','Gases','Liquids','Empty space','Particles in solids are packed close together, so sound passes quickly. Sound cannot travel through empty space at all.'],
+['Science','Which colour of light bends the least in a rainbow and appears on the outside edge?','Red','Violet','Blue','Green','Red has the longest wavelength of visible light, so it bends the least.'],
+['Science','What is the hardest natural substance on Earth?','Diamond','Gold','Iron','Quartz','Diamond is made of carbon atoms locked tightly together.'],
+['Science','A ramp is which kind of simple machine?','Inclined plane','Lever','Pulley','Wheel and axle','An inclined plane lets you lift something with less force by moving it a longer distance.'],
+['Science','Materials that let electricity flow through them easily are called what?','Conductors','Insulators','Magnets','Batteries','Copper is a good conductor. Rubber and plastic are insulators.'],
+['Science','What is the centre of an atom called?','Nucleus','Electron','Molecule','Cell wall','The nucleus holds protons and neutrons; electrons move around it.'],
+['Science','Your body makes which vitamin when your skin is in sunlight?','Vitamin D','Vitamin C','Vitamin A','Vitamin K','Vitamin D helps your body use calcium to build strong bones.'],
+['Science','Water freezes at what temperature?','0 °C','32 °C','−10 °C','10 °C','Water freezes at 0 °C, which is 32 °F.'],
+['Science','Which gas makes up most of the air we breathe?','Nitrogen','Oxygen','Carbon dioxide','Hydrogen','Air is about 78% nitrogen and about 21% oxygen.'],
+['Science','A stretched rubber band stores which kind of energy?','Elastic potential energy','Sound energy','Light energy','Chemical energy','The energy is stored in the stretch and released when you let go.'],
+['Science','Which of these is a renewable energy source?','Wind','Coal','Oil','Natural gas','Wind will not run out. Coal, oil and gas take millions of years to form.'],
+['Science','In an electric circuit, what does a switch do?','Opens or closes the circuit','Makes electricity','Stores electricity','Changes the colour of a bulb','When the switch is closed, the circuit is complete and electricity can flow.'],
+['Science','Which tool is used to measure temperature?','Thermometer','Barometer','Ruler','Compass','A barometer measures air pressure; a compass shows direction.'],
+['Science','What do magnets attract?','Iron and steel','Wood','Plastic','Glass','Magnets attract some metals, especially iron. Most other materials are not attracted.'],
+['Space','Which planet is closest to the Sun?','Mercury','Venus','Earth','Mars','Mercury is the smallest planet and the closest to the Sun.'],
+['Space','What is the largest planet in our solar system?','Jupiter','Saturn','Neptune','Earth','More than 1,000 Earths could fit inside Jupiter.'],
+['Space','Which planet is called the Red Planet?','Mars','Venus','Jupiter','Mercury','Mars looks red because its dust contains iron oxide, which is rust.'],
+['Space','Which is the hottest planet in our solar system?','Venus','Mercury','Mars','Jupiter','Venus is hotter than Mercury because its thick clouds trap heat.'],
+['Space','About how long does it take Earth to travel once around the Sun?','365 days','24 hours','30 days','100 days','One trip around the Sun is one year. Every 4 years we add a day, making a leap year.'],
+['Space','What causes day and night on Earth?','Earth spinning on its axis','Earth travelling around the Sun','The Moon blocking the Sun','Clouds covering the Sun','Earth spins once about every 24 hours, so each side faces the Sun and then faces away.'],
+['Space','What is the Sun?','A star','A planet','A comet','A moon','The Sun is a medium-sized star made mostly of hydrogen and helium.'],
+['Space','Who was the first person to walk on the Moon?','Neil Armstrong','Buzz Aldrin','Yuri Gagarin','Chris Hadfield','Neil Armstrong stepped onto the Moon in 1969. Buzz Aldrin followed him.'],
+['Space','Who was the first Canadian astronaut to go to space?','Marc Garneau','Chris Hadfield','Roberta Bondar','Julie Payette','Marc Garneau flew on the Space Shuttle in 1984.'],
+['Space','Which planet is famous for its large, bright rings?','Saturn','Mars','Mercury','Venus','Saturn\'s rings are made of chunks of ice and rock.'],
+['Space','What is the name of our galaxy?','The Milky Way','Andromeda','The Big Dipper','Orion','Our solar system is one small part of the Milky Way galaxy.'],
+['Space','What causes the seasons on Earth?','The tilt of Earth\'s axis','Earth getting closer to and farther from the Sun','The Moon','Sunspots','When your half of Earth tilts toward the Sun, you get summer.'],
+['Space','What is a "shooting star" really?','A meteor','A falling star','A planet','A satellite','A meteor is a small space rock that burns up as it enters Earth\'s air.'],
+['Space','How many planets are in our solar system?','8','9','7','10','Pluto was reclassified as a dwarf planet in 2006, leaving 8 planets.'],
+['Space','What was the name of the Canadian-built robotic arm used on the Space Shuttle?','Canadarm','Maple Arm','Robo-Reach','Space Hand','The Canadarm first flew in 1981. Canadarm2 now works on the International Space Station.'],
+['Space','When we can see the Moon\'s whole lit side, it is called a what?','Full moon','New moon','Crescent moon','Half moon','The Moon makes no light of its own; it reflects sunlight.'],
+['Space','What is the closest star to Earth?','The Sun','Polaris (the North Star)','Sirius','Proxima Centauri','The Sun is our closest star. The next closest is Proxima Centauri.'],
+['Space','Which planet spins tipped over on its side?','Uranus','Neptune','Saturn','Mars','Scientists think a giant collision long ago knocked Uranus onto its side.'],
+['Animals & nature','What is the fastest land animal?','Cheetah','Lion','Horse','Greyhound','A cheetah can sprint at about 100 km/h for short distances.'],
+['Animals & nature','What is the largest animal that has ever lived?','Blue whale','African elephant','Great white shark','Giraffe','A blue whale can be about 30 m long, bigger than any dinosaur.'],
+['Animals & nature','What is a group of wolves called?','A pack','A herd','A flock','A school','Wolves live and hunt together in packs.'],
+['Animals & nature','Which animal is on the Canadian 5-cent coin (the nickel)?','Beaver','Moose','Loon','Caribou','The beaver is also Canada\'s national animal.'],
+['Animals & nature','How many legs does a spider have?','8','6','10','12','Spiders are arachnids, not insects. Insects have 6 legs.'],
+['Animals & nature','How many legs does an insect have?','6','8','4','10','Every adult insect has 6 legs and 3 body parts.'],
+['Animals & nature','Which bird is on Canada\'s one-dollar coin?','Common loon','Canada goose','Bald eagle','Blue jay','That is why the coin is nicknamed the "loonie."'],
+['Animals & nature','Frogs belong to which animal group?','Amphibians','Reptiles','Mammals','Fish','Amphibians usually start life in water and later live on land too.'],
+['Animals & nature','Bats belong to which animal group?','Mammals','Birds','Reptiles','Insects','Bats are the only mammals that can truly fly.'],
+['Animals & nature','What is a baby kangaroo called?','A joey','A cub','A kit','A calf','A joey grows inside its mother\'s pouch.'],
+['Animals & nature','What is the tallest animal in the world?','Giraffe','Elephant','Moose','Ostrich','Giraffes can grow to about 5.5 m tall.'],
+['Animals & nature','In nature, where do polar bears live?','The Arctic','Antarctica','The Amazon','The Sahara','Polar bears live in the far north, including northern Canada.'],
+['Animals & nature','Most penguins live in which part of the world?','The Southern Hemisphere','The Arctic','North America','Europe','Penguins and polar bears never meet in the wild; they live at opposite ends of the Earth.'],
+['Animals & nature','How do fish breathe?','Through gills','Through lungs','Through their fins','Through their tails','Gills take oxygen out of the water.'],
+['Animals & nature','What is a baby frog called?','A tadpole','A kit','A chick','A pup','A tadpole lives in water and slowly grows legs and loses its tail.'],
+['Animals & nature','Which sea animal has eight arms?','Octopus','Jellyfish','Crab','Seahorse','An octopus also has three hearts and blue blood.'],
+['Animals & nature','Which animal sleeps hanging upside down?','Bat','Owl','Raccoon','Squirrel','Bats hang by their feet so they can drop and fly away quickly.'],
+['Animals & nature','Monarch butterflies from Canada fly to which country for the winter?','Mexico','Brazil','Spain','Cuba','Some monarchs travel over 4,000 km to forests in Mexico.'],
+['Animals & nature','What is Canada\'s national animal?','Beaver','Moose','Polar bear','Canada goose','The beaver became an official symbol of Canada in 1975.'],
+['Animals & nature','What do we call animals that eat only plants?','Herbivores','Carnivores','Omnivores','Predators','Deer and rabbits are herbivores. Humans and bears are omnivores.'],
+['Animals & nature','What does a caterpillar turn into?','A butterfly or moth','A beetle','A bee','A dragonfly','This change is called metamorphosis.'],
+['Human body','What is the largest organ of the human body?','Skin','Liver','Heart','Brain','Your skin protects you from germs and helps control your body temperature.'],
+['Human body','How many bones does an adult human have?','206','106','306','150','Babies are born with about 300 bones; some join together as they grow.'],
+['Human body','Which organ pumps blood around your body?','Heart','Lungs','Liver','Kidneys','Your heart beats about 100,000 times a day.'],
+['Human body','What protects your brain?','Skull','Ribs','Spine','Pelvis','The ribs protect your heart and lungs.'],
+['Human body','What do red blood cells carry around the body?','Oxygen','Calcium','Vitamins','Germs','Red blood cells pick up oxygen in your lungs and deliver it everywhere.'],
+['Human body','What is the longest bone in the human body?','Femur (thigh bone)','Humerus (upper arm)','Spine','Rib','The femur is also one of the strongest bones.'],
+['Human body','How many teeth does an adult usually have?','32','20','28','40','Children have 20 baby teeth.'],
+['Human body','Muscles are attached to bones by what?','Tendons','Ligaments','Veins','Nerves','Ligaments connect bones to other bones.'],
+['Human body','Which organs filter your blood and make urine?','Kidneys','Lungs','Stomach','Heart','Most people have two kidneys, each about the size of a fist.'],
+['Human body','What is the coloured part of your eye called?','Iris','Pupil','Retina','Eyelid','The pupil is the black hole in the middle that lets light in.'],
+['Human body','Where does the digestion of food begin?','In the mouth','In the stomach','In the small intestine','In the liver','Chewing and saliva start breaking food down right away.'],
+['Human body','What is the main job of white blood cells?','Fighting germs','Carrying oxygen','Building bones','Digesting food','White blood cells are part of your immune system.'],
+['Human body','The brain and nerves are part of which body system?','Nervous system','Digestive system','Skeletal system','Respiratory system','Nerves carry messages between your brain and the rest of your body.'],
+['Human body','About how much of your body is water?','About 60%','About 10%','About 30%','About 95%','That is why drinking enough water every day matters.'],
+['Human body','Which body part do you use to breathe in air?','Lungs','Stomach','Liver','Heart','Your lungs take in oxygen and breathe out carbon dioxide.'],
+['Canada','What is the capital city of Canada?','Ottawa','Toronto','Montreal','Vancouver','Ottawa is in Ontario, right beside the Quebec border.'],
+['Canada','How many provinces does Canada have?','10','13','12','8','Canada has 10 provinces and 3 territories.'],
+['Canada','Which is the largest province by area?','Quebec','Ontario','British Columbia','Alberta','Nunavut is even larger, but it is a territory, not a province.'],
+['Canada','What is the capital of Ontario?','Toronto','Ottawa','Hamilton','Kingston','Toronto is Ontario\'s capital; Ottawa is Canada\'s capital.'],
+['Canada','Which is the largest of the Great Lakes?','Lake Superior','Lake Ontario','Lake Erie','Lake Huron','Lake Superior is one of the largest freshwater lakes in the world.'],
+['Canada','What is the capital of British Columbia?','Victoria','Vancouver','Kelowna','Surrey','Victoria is on Vancouver Island.'],
+['Canada','What is Canada\'s newest territory?','Nunavut','Yukon','Northwest Territories','Labrador','Nunavut was created in 1999. Its name means "our land" in Inuktitut.'],
+['Canada','Which ocean is on Canada\'s west coast?','Pacific Ocean','Atlantic Ocean','Arctic Ocean','Indian Ocean','Canada touches three oceans: the Pacific, the Atlantic and the Arctic.'],
+['Canada','Which is Canada\'s smallest province?','Prince Edward Island','Nova Scotia','New Brunswick','Newfoundland and Labrador','PEI is famous for its red sand and the story Anne of Green Gables.'],
+['Canada','Niagara Falls is on the river that flows from Lake Erie into which lake?','Lake Ontario','Lake Huron','Lake Superior','Lake Michigan','The Niagara River connects Lake Erie to Lake Ontario.'],
+['Canada','What are Canada\'s two official languages?','English and French','English and Spanish','French and Inuktitut','English and Cree','Canada also has many Indigenous languages, and Inuktitut is an official language in Nunavut.'],
+['Canada','Banff National Park is in which province?','Alberta','Manitoba','Saskatchewan','Ontario','Banff, in the Rocky Mountains, is Canada\'s oldest national park.'],
+['Canada','The CN Tower is in which city?','Toronto','Ottawa','Montreal','Vancouver','It is 553 m tall and was once the world\'s tallest free-standing structure.'],
+['Canada','What is the capital of Nunavut?','Iqaluit','Whitehorse','Yellowknife','Inuvik','Whitehorse is the capital of Yukon; Yellowknife is the capital of the Northwest Territories.'],
+['Canada','Which province has the most people?','Ontario','Quebec','British Columbia','Alberta','More than one in three Canadians lives in Ontario.'],
+['Canada','The Bay of Fundy has some of the highest tides in the world. It lies between New Brunswick and which province?','Nova Scotia','Prince Edward Island','Quebec','Newfoundland and Labrador','The tide there can rise and fall by over 15 m.'],
+['Canada','What is the capital of Quebec?','Quebec City','Montreal','Gatineau','Laval','Quebec City was founded in 1608 and has old stone walls around its old town.'],
+['Canada','Which is the longest river entirely within Canada?','Mackenzie River','St. Lawrence River','Fraser River','Ottawa River','The Mackenzie flows north to the Arctic Ocean.'],
+['World','What is the largest ocean on Earth?','Pacific Ocean','Atlantic Ocean','Indian Ocean','Arctic Ocean','The Pacific is bigger than all of Earth\'s land put together.'],
+['World','What is the largest continent?','Asia','Africa','North America','Europe','Asia is home to more than half of all the people on Earth.'],
+['World','Which famous river flows through Egypt?','Nile','Amazon','Danube','Ganges','Ancient Egypt grew up along the Nile\'s banks.'],
+['World','What is the tallest mountain above sea level?','Mount Everest','K2','Kilimanjaro','Mount Logan','Everest is about 8,849 m tall. Mount Logan is Canada\'s tallest mountain.'],
+['World','What is the capital of France?','Paris','Rome','Madrid','Berlin','The Eiffel Tower is in Paris.'],
+['World','What is the capital of Japan?','Tokyo','Kyoto','Osaka','Beijing','Beijing is the capital of China.'],
+['World','What is the largest hot desert in the world?','Sahara','Gobi','Kalahari','Mojave','The Sahara covers much of northern Africa.'],
+['World','On which continent is Egypt?','Africa','Asia','Europe','South America','Egypt is in the northeast corner of Africa.'],
+['World','Most of the Amazon rainforest is in which country?','Brazil','Mexico','Argentina','Chile','The Amazon is the largest rainforest on Earth.'],
+['World','Which country is shaped like a boot?','Italy','Spain','Greece','Portugal','Look at a map: Italy looks like a boot kicking a ball (the island of Sicily).'],
+['World','How many continents are there?','7','5','6','8','Africa, Antarctica, Asia, Australia, Europe, North America and South America.'],
+['World','The equator divides Earth into which two halves?','Northern and Southern Hemispheres','Eastern and Western Hemispheres','Land and ocean','Day and night','The Prime Meridian divides Earth into Eastern and Western Hemispheres.'],
+['World','What is the capital of Australia?','Canberra','Sydney','Melbourne','Perth','Sydney is the biggest city, but Canberra is the capital.'],
+['World','Which is the smallest continent?','Australia','Europe','Antarctica','South America','Australia is both a country and a continent.'],
+['World','Mount Kilimanjaro is in which country?','Tanzania','Kenya','Egypt','South Africa','Kilimanjaro is the tallest mountain in Africa.'],
+['World','The Great Wall is in which country?','China','Japan','India','Mongolia','It was built over many centuries to protect against invasions.'],
+['World','What is the capital of India?','New Delhi','Mumbai','Kolkata','Bengaluru','Mumbai is India\'s biggest city, but New Delhi is the capital.'],
+['World','Which ocean lies between Africa and Australia?','Indian Ocean','Pacific Ocean','Atlantic Ocean','Arctic Ocean','The Indian Ocean is the third-largest ocean.'],
+['World','What is the name of the imaginary line at 0° longitude?','Prime Meridian','Equator','Tropic of Cancer','International Date Line','The Prime Meridian passes through Greenwich, in London, England.'],
+['World','Which is the coldest continent?','Antarctica','Asia','Europe','North America','Antarctica has no permanent towns, only research stations.'],
+['World','Which country has more lakes than any other?','Canada','Russia','Finland','Brazil','Canada has hundreds of thousands of lakes.'],
+['Canadian history','In what year did Canada become a country?','1867','1776','1812','1967','Confederation happened on July 1, 1867.'],
+['Canadian history','What date is Canada Day?','July 1','July 4','June 24','May 24','July 4 is Independence Day in the United States.'],
+['Canadian history','Who was Canada\'s first prime minister?','Sir John A. Macdonald','Sir Wilfrid Laurier','Pierre Trudeau','Lester B. Pearson','Macdonald became prime minister in 1867.'],
+['Canadian history','What is the name of Canada\'s national anthem?','"O Canada"','"The Maple Leaf Forever"','"True North"','"Land of the Free"','"O Canada" became the official national anthem in 1980.'],
+['Canadian history','Who were the first peoples to live in what is now Canada?','First Nations, Inuit and Métis peoples','French settlers','English settlers','Vikings','Indigenous peoples have lived here for thousands of years.'],
+['Canadian history','In what year did Canada adopt its red-and-white maple leaf flag?','1965','1867','1945','1982','The flag was first raised on February 15, 1965, now celebrated as National Flag of Canada Day.'],
+['Canadian history','Which explorer reached Newfoundland for England in 1497?','John Cabot','Jacques Cartier','Samuel de Champlain','Christopher Columbus','John Cabot was an Italian sailing for England.'],
+['Canadian history','Who founded Quebec City in 1608?','Samuel de Champlain','Jacques Cartier','John Cabot','Henry Hudson','Champlain is sometimes called the "Father of New France."'],
+['Canadian history','Terry Fox ran across Canada in 1980 to raise money for what?','Cancer research','New hospitals','Schools','Sports teams','His run was called the Marathon of Hope. Terry Fox Runs still happen every year.'],
+['Canadian history','The Underground Railroad helped many enslaved people from the United States escape to freedom in which country?','Canada','Mexico','England','Cuba','It was a secret network of routes and safe houses, not a real railroad.'],
+['Canadian history','What is the leader of Canada\'s government called?','Prime Minister','President','Governor General','Premier','The leader of a province\'s government is called a Premier.'],
+['Canadian history','What is the leader of a province\'s government called?','Premier','Prime Minister','Mayor','Governor','A mayor leads a city or town.'],
+['Canadian history','The War of 1812 was fought between Britain (with Canada) and which country?','The United States','France','Spain','Russia','Laura Secord walked about 30 km to warn British troops of an American attack in 1813.'],
+['Canadian history','The Viking site L\'Anse aux Meadows is in which province?','Newfoundland and Labrador','Nova Scotia','Quebec','Prince Edward Island','Vikings arrived there about 1,000 years ago, long before Columbus.'],
+['Canadian history','On Remembrance Day (November 11), Canadians wear which flower?','A poppy','A tulip','A rose','A maple leaf','The poppy comes from the poem "In Flanders Fields" by Canadian doctor John McCrae.'],
+['Canadian history','In what year was the last spike of the Canadian Pacific Railway driven, linking east and west?','1885','1867','1905','1931','The railway helped bring British Columbia into Canada.'],
+['World history','Which ancient people built the Great Pyramids of Giza?','The Egyptians','The Romans','The Greeks','The Aztecs','The Great Pyramid is about 4,500 years old.'],
+['World history','The Colosseum is in which city?','Rome','Athens','Paris','Cairo','Ancient Romans watched games and shows there.'],
+['World history','The Olympic Games began in which ancient land?','Greece','Rome','Egypt','China','The first recorded Olympics were held at Olympia, Greece, in 776 BCE.'],
+['World history','Who made the first powered airplane flight in 1903?','The Wright brothers','Amelia Earhart','Charles Lindbergh','Leonardo da Vinci','Their first flight lasted just 12 seconds.'],
+['World history','In what year did Christopher Columbus first reach the Americas?','1492','1066','1776','1867','Indigenous peoples had already lived in the Americas for thousands of years.'],
+['World history','Machu Picchu, a city high in the Andes mountains, was built by which people?','The Inca','The Maya','The Aztecs','The Romans','Machu Picchu is in Peru.'],
+['World history','Who invented the printing press with movable type in Europe around 1440?','Johannes Gutenberg','Isaac Newton','Galileo Galilei','Thomas Edison','The printing press made books much cheaper and spread knowledge quickly.'],
+['World history','Who was the first woman to win a Nobel Prize?','Marie Curie','Florence Nightingale','Rosalind Franklin','Jane Goodall','Marie Curie won two Nobel Prizes, in physics and chemistry.'],
+['World history','Which wall in Germany was torn down in 1989?','The Berlin Wall','Hadrian\'s Wall','The Great Wall','The Western Wall','It had divided the city of Berlin for 28 years.'],
+['World history','How did Mahatma Gandhi lead India\'s fight for independence?','Through peaceful, non-violent protest','With a large army','By buying land','By sailing to England to fight','His peaceful methods inspired leaders like Martin Luther King Jr.'],
+['World history','What is ancient Egyptian picture writing called?','Hieroglyphics','Cuneiform','Braille','Morse code','The Rosetta Stone helped experts learn to read hieroglyphics.'],
+['World history','In what year did the Titanic sink?','1912','1812','1945','1969','It hit an iceberg in the North Atlantic south of Newfoundland. Many victims are buried in Halifax.'],
+['Language','A word that means the opposite of another word is called a what?','Antonym','Synonym','Homophone','Acronym','"Hot" and "cold" are antonyms. A synonym means the same thing.'],
+['Language','Which word is a synonym for "happy"?','Joyful','Angry','Tired','Nervous','Synonyms are words with the same or similar meaning.'],
+['Language','Which word is a noun?','Mountain','Quickly','Beautiful','Run','A noun names a person, place, thing or idea.'],
+['Language','Which word is a verb?','Jump','Happy','Table','Slowly','A verb is an action or being word.'],
+['Language','Which word is an adjective?','Bright','Swim','Under','Carefully','An adjective describes a noun: a bright light.'],
+['Language','Which word is an adverb?','Quietly','Quiet','Quietness','Quieter','Many adverbs end in -ly and describe how something is done.'],
+['Language','What is the plural of "mouse"?','Mice','Mouses','Meese','Mousen','Some plurals are irregular: one mouse, two mice.'],
+['Language','What is the plural of "child"?','Children','Childs','Childrens','Childes','Other irregular plurals: person → people, foot → feet.'],
+['Language','Which word is spelled correctly?','Necessary','Neccessary','Necesary','Neccesary','Tip: one Collar and two Sleeves: one C, two S\'s.'],
+['Language','Which word is spelled correctly?','Definitely','Definately','Definitly','Defenitely','Tip: definitely has the word "finite" inside it.'],
+['Language','"The wind whispered through the trees" is an example of what?','Personification','Simile','Rhyme','Alliteration','Personification gives human actions to things that are not human.'],
+['Language','"As brave as a lion" is an example of what?','Simile','Metaphor','Personification','Onomatopoeia','A simile compares two things using "like" or "as."'],
+['Language','"Buzz," "pop" and "sizzle" are examples of what?','Onomatopoeia','Alliteration','Simile','Antonyms','Onomatopoeia words sound like the noise they describe.'],
+['Language','"Sally sells seashells by the seashore" is an example of what?','Alliteration','Simile','Hyperbole','Metaphor','Alliteration repeats the same starting sound in nearby words.'],
+['Language','Which pair of words are homophones?','There and their','Big and large','Hot and cold','Run and ran','Homophones sound the same but have different spellings and meanings.'],
+['Language','What does the prefix "un-" mean, as in "unhappy"?','Not','Again','Before','Very','Unhappy means not happy.'],
+['Language','What does the prefix "re-" mean, as in "rewrite"?','Again','Not','Before','Under','Rewrite means to write again.'],
+['Language','"I\'m so hungry I could eat a horse" is an example of what?','Hyperbole','Simile','Personification','Onomatopoeia','Hyperbole is a big exaggeration used for effect.'],
+['Language','A story of a person\'s life written by that same person is called a what?','Autobiography','Biography','Fable','Myth','A biography is written by someone else.'],
+['Language','A short story, often with animals, that teaches a lesson is called a what?','Fable','Biography','Report','Diary','"The Tortoise and the Hare" is a famous fable.'],
+['Language','Which sentence usually tells the main idea of a paragraph?','The topic sentence','The last word','The title page','The index','The other sentences give details that support the topic sentence.'],
+['Arts & music','How many keys does a standard piano have?','88','66','76','100','52 are white keys and 36 are black keys.'],
+['Arts & music','What are the three traditional primary colours of paint?','Red, yellow and blue','Red, green and blue','Orange, green and purple','Black, white and grey','Mixing primary colours makes the secondary colours: orange, green and purple.'],
+['Arts & music','Mixing blue and yellow paint makes which colour?','Green','Purple','Orange','Brown','Red and blue make purple; red and yellow make orange.'],
+['Arts & music','A standard guitar has how many strings?','6','4','5','8','Violins and ukuleles have 4 strings.'],
+['Arts & music','The trumpet belongs to which family of instruments?','Brass','Woodwind','Percussion','Strings','Brass players make sound by buzzing their lips.'],
+['Arts & music','The flute belongs to which family of instruments?','Woodwind','Brass','Percussion','Strings','Flutes are woodwinds even though most are made of metal today.'],
+['Arts & music','Who painted "The Starry Night"?','Vincent van Gogh','Leonardo da Vinci','Pablo Picasso','Claude Monet','Van Gogh painted it in 1889.'],
+['Arts & music','Who painted the "Mona Lisa"?','Leonardo da Vinci','Michelangelo','Vincent van Gogh','Pablo Picasso','The Mona Lisa hangs in the Louvre museum in Paris.'],
+['Arts & music','A person who writes music is called a what?','Composer','Conductor','Choreographer','Sculptor','A conductor leads an orchestra; a choreographer creates dances.'],
+['Arts & music','The Group of Seven were famous Canadian what?','Painters','Musicians','Hockey players','Scientists','They painted Canadian landscapes in the 1920s.'],
+['Arts & music','Ludwig van Beethoven was a famous what?','Composer','Painter','Inventor','Explorer','Beethoven kept composing music even after he lost his hearing.'],
+['Arts & music','William Shakespeare is best known for writing what?','Plays and poems','Symphonies','Cookbooks','Science books','He wrote "Romeo and Juliet" and "Hamlet" over 400 years ago.'],
+['Arts & music','A painting of fruit and objects arranged on a table is called a what?','Still life','Landscape','Portrait','Mural','A landscape shows outdoor scenery; a portrait shows a person.'],
+['Arts & music','A picture an artist makes of themselves is called a what?','Self-portrait','Landscape','Still life','Mosaic','Frida Kahlo painted many self-portraits.'],
+['Sports','What is Canada\'s official national winter sport?','Ice hockey','Curling','Skiing','Figure skating','Hockey became the national winter sport by law in 1994.'],
+['Sports','What is Canada\'s official national summer sport?','Lacrosse','Soccer','Baseball','Basketball','Lacrosse began as a game played by Indigenous peoples.'],
+['Sports','Basketball was invented in 1891 by which Canadian?','James Naismith','Wayne Gretzky','Alexander Graham Bell','Terry Fox','The first baskets were peach baskets.'],
+['Sports','How many players does each soccer team have on the field?','11','9','10','12','That includes the goalkeeper.'],
+['Sports','How many players does each hockey team have on the ice, including the goalie?','6','5','7','11','Three forwards, two defence players and one goalie.'],
+['Sports','How many rings are in the Olympic symbol?','5','4','6','7','The rings stand for the continents coming together.'],
+['Sports','In which sport do you hit a shuttlecock?','Badminton','Tennis','Squash','Volleyball','A shuttlecock is also called a birdie.'],
+['Sports','About how long is a marathon?','42 km','10 km','21 km','100 km','A marathon is 42.195 km. A half marathon is about 21 km.'],
+['Sports','In curling, players slide heavy stones across what surface?','Ice','Grass','Sand','Wood','Sweepers brush the ice to help the stone travel farther and straighter.'],
+['Sports','Wayne Gretzky, called "The Great One," played which sport?','Hockey','Basketball','Baseball','Soccer','Gretzky set many NHL scoring records.'],
+['Sports','In which sport can a player hit a "home run"?','Baseball','Cricket','Soccer','Rugby','A home run lets the batter run around all the bases.'],
+['Sports','How often are the Summer Olympic Games held?','Every 4 years','Every 2 years','Every 3 years','Every year','The Winter Olympics are also every 4 years, two years apart from the Summer Games.'],
+['Sports','The Toronto Raptors play which sport?','Basketball','Hockey','Baseball','Soccer','The Raptors won the NBA championship in 2019.'],
+['Inventions & tech','Who is famous for inventing the telephone?','Alexander Graham Bell','Thomas Edison','Nikola Tesla','Guglielmo Marconi','Bell developed the telephone in the 1870s, partly while living in Brantford, Ontario.'],
+['Inventions & tech','Which Canadian helped discover insulin, a treatment for diabetes?','Frederick Banting','Alexander Graham Bell','James Naismith','Terry Fox','Banting and Charles Best did this work in Toronto in 1921.'],
+['Inventions & tech','Who discovered penicillin, the first antibiotic?','Alexander Fleming','Marie Curie','Louis Pasteur','Frederick Banting','Fleming noticed mould killing bacteria in his lab in 1928.'],
+['Inventions & tech','Which scientist described gravity after, as the story goes, watching an apple fall?','Isaac Newton','Albert Einstein','Galileo Galilei','Charles Darwin','Newton published his laws of motion and gravity in 1687.'],
+['Inventions & tech','Who used a telescope in 1610 to discover moons orbiting Jupiter?','Galileo Galilei','Isaac Newton','Thomas Edison','Albert Einstein','Those four largest moons are still called the Galilean moons.'],
+['Inventions & tech','What does "www" stand for in a web address?','World Wide Web','World Wide Window','Web Wide World','Wireless Web Works','The World Wide Web was invented by Tim Berners-Lee in 1989.'],
+['Inventions & tech','Computers store information using which two digits?','0 and 1','1 and 2','0 and 9','A and B','This number system is called binary.'],
+['Inventions & tech','Which part of a computer is often called its "brain"?','CPU (processor)','Monitor','Keyboard','Mouse','The CPU follows instructions and does calculations.'],
+['Inventions & tech','Joseph-Armand Bombardier from Quebec is famous for inventing an early version of what?','The snowmobile','The hockey helmet','The canoe','The toboggan','His snow vehicles helped people travel in Quebec\'s snowy winters.'],
+['Inventions & tech','The green plastic garbage bag was invented in which country?','Canada','United States','Japan','Germany','Harry Wasylyk of Winnipeg invented it in 1950.'],
+['Inventions & tech','What does a solar panel turn sunlight into?','Electricity','Water','Wind','Sound','Solar power is a renewable energy source.'],
+['Inventions & tech','Which is the strongest password?','A mix of letters, numbers and symbols','Your name','Your birthday','The word "password"','Never share your password with friends.'],
+['Inventions & tech','A stranger online asks for your home address. What should you do?','Don\'t share it and tell a trusted adult','Share it if they seem nice','Share only your street name','Send a photo of your house instead','Keep personal information like your address, school and phone number private online.'],
+['Environment','What are the three Rs for helping the planet?','Reduce, reuse, recycle','Run, rest, relax','Read, rewrite, repeat','Remove, replace, repair','Reducing comes first: the best waste is waste you never make.'],
+['Environment','Burning fossil fuels releases which gas that is a main cause of climate change?','Carbon dioxide','Oxygen','Helium','Nitrogen','Carbon dioxide traps heat in Earth\'s atmosphere.'],
+['Environment','An animal species at risk of disappearing forever is called what?','Endangered','Extinct','Domestic','Nocturnal','Extinct means there are none left at all.'],
+['Environment','Animals that are active at night are called what?','Nocturnal','Diurnal','Hibernating','Migrating','Owls and raccoons are nocturnal.'],
+['Environment','What is it called when some animals sleep through the winter?','Hibernation','Migration','Camouflage','Pollination','Black bears and groundhogs hibernate.'],
+['Environment','In the water cycle, water vapour cooling into tiny drops that form clouds is called what?','Condensation','Evaporation','Precipitation','Collection','Evaporation is liquid water turning into vapour.'],
+['Environment','Rain, snow, sleet and hail are all forms of what?','Precipitation','Evaporation','Condensation','Transpiration','Precipitation is water falling from clouds.'],
+['Environment','Living things that break down dead plants and animals are called what?','Decomposers','Producers','Predators','Herbivores','Mushrooms, bacteria and worms are decomposers.'],
+['Environment','In a food chain, plants are called what?','Producers','Consumers','Decomposers','Predators','Plants produce their own food using sunlight.'],
+['Environment','What does "biodiversity" mean?','The variety of living things in an area','The amount of rain in a year','The number of rocks in a place','The temperature of the ocean','Rainforests and coral reefs have very high biodiversity.'],
+['Environment','What is a habitat?','The natural home of a plant or animal','A type of food','A kind of weather','A migration route','A beaver\'s habitat includes rivers, ponds and nearby forests.'],
+['Environment','Which item takes the longest to break down in a landfill?','A plastic bottle','A banana peel','A paper bag','An apple core','A plastic bottle can take hundreds of years to break down.'],
+['Environment','Most of Earth\'s water is found where?','In the salty oceans','In lakes and rivers','In clouds','Underground','About 97% of Earth\'s water is salt water.'],
+['Environment','How do trees help fight climate change?','They absorb carbon dioxide','They make the air warmer','They create more clouds','They stop the wind','Trees store carbon in their wood, leaves and roots.'],
+['Environment','Wind turbines turn the energy of moving air into what?','Electricity','Gasoline','Coal','Water','Wind power produces no air pollution while it runs.'],
+['Fun math','What number does the Roman numeral L stand for?','50','5','100','1,000','I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1,000.'],
+['Fun math','What number does the Roman numeral C stand for?','100','50','500','10','C comes from "centum," the Latin word for hundred, as in century.'],
+['Fun math','How many sides does a hexagon have?','6','5','7','8','Honeycomb cells are hexagons.'],
+['Fun math','How many sides does an octagon have?','8','6','10','12','A stop sign is an octagon.'],
+['Fun math','How many degrees are in a right angle?','90°','45°','180°','360°','A square has four right angles.'],
+['Fun math','How many degrees are in a full circle?','360°','180°','90°','100°','A half turn is 180°.'],
+['Fun math','How many grams are in a kilogram?','1,000','100','10','10,000','"Kilo" means one thousand.'],
+['Fun math','How many minutes are in one day?','1,440','1,000','2,400','3,600','24 hours × 60 minutes = 1,440 minutes.'],
+['Fun math','A triangle with all three sides the same length is called what?','Equilateral','Isosceles','Scalene','Right','An isosceles triangle has two equal sides; a scalene triangle has none.'],
+['Fun math','How many years are in a century?','100','10','1,000','50','A decade is 10 years and a millennium is 1,000 years.'],
+['Fun math','How many days are in a leap year?','366','365','364','360','The extra day is February 29.'],
+['Fun math','How many centimetres are in a metre?','100','10','1,000','12','"Centi" means one hundredth.'],
+];
+
+const SEEN_KEY='nithyaMathPractice.gkSeen';
+const gkId=q=>fnv(q[1]+'|'+q[2]);
+function loadSeen(){try{const a=JSON.parse(localStorage.getItem(SEEN_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function saveSeen(ids){try{const a=loadSeen().filter(x=>!ids.includes(x)).concat(ids);localStorage.setItem(SEEN_KEY,JSON.stringify(a.slice(-150)));}catch(e){}}
+function genGK(n){
+  const seen=new Set(loadSeen());
+  const byCat={};
+  GK.forEach(q=>{(byCat[q[0]]=byCat[q[0]]||[]).push(q);});
+  // within each category: unseen questions first (random order), then seen ones
+  Object.keys(byCat).forEach(k=>{const a=shuffle(byCat[k]);byCat[k]=a.filter(q=>!seen.has(gkId(q))).concat(a.filter(q=>seen.has(gkId(q))));});
+  // categories with the most unseen questions go first, ties broken randomly
+  const cats=shuffle(Object.keys(byCat)).sort((a,b)=>byCat[b].filter(q=>!seen.has(gkId(q))).length-byCat[a].filter(q=>!seen.has(gkId(q))).length);
+  const picked=[];let i=0;
+  while(picked.length<n){const k=cats[i++%cats.length];if(byCat[k].length)picked.push(byCat[k].shift());}
+  return shuffle(picked).map(q=>{
+    const opts=shuffle([q[2],q[3],q[4],q[5]]);
+    return choiceQ({topic:'gk',cat:q[0],gkid:gkId(q),
+      text:esc(q[1]),choices:opts.map(o=>({v:o,label:o})),answer:q[2],
+      steps:[esc(q[6])],diag:()=>null});
+  });
+}
+
+/* ---------------- build a quiz ---------------- */
+function buildQuiz(){
+  const Q=[];
+  Q.push(genPVDigit(),genPVDecimal(),genPVBuild());
+  Q.push(genCmp2(),genCmp4());
+  const ks=shuffle([1,2,3,4,5]).slice(0,3),mw=shuffle(['carry','five',pick(['up','down'])]);
+  ks.forEach((k,i)=>Q.push(genRoundWhole(k,mw[i])));
+  const md=shuffle(['carry','five',pick(['up','down'])]);
+  shuffle([0,1,2]).forEach((k,i)=>Q.push(genRoundDec(k,md[i])));
+  Q.push(genFacList(),genGCF(),genPrime(),genIsFactor());
+  Q.push(genLCM(),genLCMWord(),...shuffle([genCommonMult,genIsMultiple,genFirstMultiples]).slice(0,2).map(f=>f()));
+  shuffle(OPT).slice(0,6).forEach(t=>Q.push(genOps(t)));
+  shuffle(WP).slice(0,5).forEach(f=>Q.push(f()));
+  Q.push(...genGK(15));
+  return Q;
+}
+
+/* ---------------- storage ---------------- */
+const KEY='nithyaMathPractice.v1';
+function loadHist(){try{const h=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(h)?h:[];}catch(e){return [];}}
+function saveHist(h){try{localStorage.setItem(KEY,JSON.stringify(h));return true;}catch(e){return false;}}
+
+/* ---------------- Lumi the mascot ---------------- */
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const STARS_PER_LEVEL=30;
+const FORMS=[{min:1,name:'Baby Lumi'},{min:5,name:'Brave Lumi'},{min:12,name:'Star Lumi'},{min:20,name:'Sky Lumi'},{min:35,name:'Galaxy Lumi'}];
+const levelOf=stars=>Math.floor(stars/STARS_PER_LEVEL)+1;
+const formOf=lvl=>FORMS.filter(f=>lvl>=f.min).length-1; // 0..4
+const totalStars=h=>h.reduce((s,x)=>s+(x.score||0)+(x.gk?x.gk[0]:0),0);
+let svgUid=0;
+function lumiSVG(form){
+  const O='#3b2a6b',B=form>=4?'#8a78ff':'#b9a4f5',id='l'+(++svgUid);
+  const T=form>=4?`url(#rb${id})`:'#7fe3d4';
+  const wings=form>=3?`<g class="wings" fill="#eaf6ff" stroke="${O}" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M40 86 C18 70 4 78 6 92 C14 88 20 92 16 100 C26 98 32 98 40 94Z"/>
+    <path d="M80 86 C102 70 116 78 114 92 C106 88 100 92 104 100 C94 98 88 98 80 94Z"/>
+    <path d="M14 86 C20 84 28 86 34 90 M106 86 C100 84 92 86 86 90" fill="none" stroke="#9fd2ff" stroke-width="2"/></g>`:'';
+  const galaxy=form>=4?`<g fill="#fff">
+    <circle cx="40" cy="38" r="1.4"/><circle cx="82" cy="34" r="1.2"/><circle cx="88" cy="46" r="1"/><circle cx="32" cy="48" r="1"/>
+    <circle cx="50" cy="90" r="1.1"/><circle cx="72" cy="104" r="1.2"/><path d="M78 40 l1.5 3 3 1.5 -3 1.5 -1.5 3 -1.5 -3 -3 -1.5 3 -1.5z"/></g>`:'';
+  return `<svg class="lumi" viewBox="0 0 120 124" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <radialGradient id="au${id}"><stop offset="0" stop-color="${form>=4?'#d9ccff':'#fff6b0'}" stop-opacity=".95"/><stop offset="1" stop-color="${form>=4?'#7f5cff':'#ffd84d'}" stop-opacity="0"/></radialGradient>
+   <linearGradient id="rb${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fae"/><stop offset=".35" stop-color="#ffd84d"/><stop offset=".7" stop-color="#5bd6c4"/><stop offset="1" stop-color="#7f9cff"/></linearGradient>
+  </defs>
+  ${form>=2?`<circle class="aura" cx="60" cy="64" r="60" fill="url(#au${id})"/>`:''}
+  ${wings}
+  <g class="tail"><path d="M76 96 C104 100 116 70 104 50 C100 66 90 76 76 80 Z" fill="${B}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M104 50 C101 62 95 70 88 74 C99 72 110 62 104 50Z" fill="${T}" stroke="${O}" stroke-width="2"/></g>
+  <ellipse cx="60" cy="96" rx="23" ry="19" fill="${B}" stroke="${O}" stroke-width="3"/>
+  <ellipse cx="60" cy="99" rx="13" ry="12" fill="#fff4e6"/>
+  <ellipse cx="47" cy="114" rx="8" ry="5" fill="${B}" stroke="${O}" stroke-width="2.5"/>
+  <ellipse cx="73" cy="114" rx="8" ry="5" fill="${B}" stroke="${O}" stroke-width="2.5"/>
+  ${form>=1?`<path d="M36 76 Q60 88 84 76 L84 83 Q60 95 36 83Z" fill="#ff5d7a" stroke="${O}" stroke-width="2.5"/><path d="M72 86 L80 104 L70 100 L66 88Z" fill="#ff5d7a" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>`:''}
+  <path d="M28 42 L22 6 L54 28 Z" fill="${B}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M31 36 L28 16 L46 29 Z" fill="#ffb3c7"/>
+  <path d="M92 42 L98 6 L66 28 Z" fill="${B}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M89 36 L92 16 L74 29 Z" fill="#ffb3c7"/>
+  <ellipse cx="60" cy="52" rx="37" ry="31" fill="${B}" stroke="${O}" stroke-width="3"/>
+  <path d="M60 24 L63 31 L70 32 L64.5 36.5 L66.5 43 L60 39 L53.5 43 L55.5 36.5 L50 32 L57 31Z" fill="${T}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>
+  <g class="eyes-open">
+    <ellipse cx="45" cy="55" rx="8" ry="10" fill="#2b1f4d"/><ellipse cx="45" cy="59" rx="6" ry="5" fill="#5bb8f0"/>
+    <circle cx="42" cy="50" r="3" fill="#fff"/><circle cx="48.5" cy="60" r="1.5" fill="#fff"/>
+    <ellipse cx="75" cy="55" rx="8" ry="10" fill="#2b1f4d"/><ellipse cx="75" cy="59" rx="6" ry="5" fill="#5bb8f0"/>
+    <circle cx="72" cy="50" r="3" fill="#fff"/><circle cx="78.5" cy="60" r="1.5" fill="#fff"/>
+  </g>
+  <g class="eyes-happy" fill="none" stroke="#2b1f4d" stroke-width="3.5" stroke-linecap="round">
+    <path d="M37 58 Q45 47 53 58"/><path d="M67 58 Q75 47 83 58"/>
+  </g>
+  <ellipse cx="34" cy="68" rx="6" ry="3.2" fill="#ff8fb0" opacity=".75"/><ellipse cx="86" cy="68" rx="6" ry="3.2" fill="#ff8fb0" opacity=".75"/>
+  <path d="M55 67 Q60 72 65 67" fill="none" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/>
+  ${galaxy}
+  ${form>=2?`<path d="M46 22 L50 8 L56 18 L60 4 L64 18 L70 8 L74 22 Z" fill="#ffd84d" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>`:''}
+</svg>`;
+}
+function nextFormHTML(lvl,big){
+  const f=formOf(lvl);
+  if(f>=FORMS.length-1)return `<div class="nextform${big?' big':''}"><div class="nf-art">${lumiSVG(f)}</div><div class="nf-txt"><b>Max form!</b><span>Galaxy Lumi is fully powered 🌌</span></div></div>`;
+  const nx=FORMS[f+1],need=(nx.min-1)*STARS_PER_LEVEL;
+  return `<div class="nextform${big?' big':''}"><div class="nf-art">${lumiSVG(f+1)}<span class="lock">🔒</span></div>
+    <div class="nf-txt"><span class="nf-k">Next form</span><b>${nx.name}</b><span>at Level ${nx.min}${big?` · ${Math.max(0,need-totalStars(loadHist()))} ⭐ to go`:''}</span></div></div>`;
+}
+let bubbleTimer;
+function say(msg,mood){
+  const b=$('#buddy'),bub=$('#bubble');
+  bub.textContent=msg;bub.classList.add('on');
+  clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bub.classList.remove('on'),4200);
+  if(mood){b.classList.remove('jump','spin','joy');void b.offsetWidth;b.classList.add(mood,'joy');setTimeout(()=>b.classList.remove(mood,'joy'),1100);}
+}
+function burst(x,y,n,chars,spread){
+  if(RM)return;
+  const cols=['#ffd84d','#ff6fae','#7f5cff','#5bd6c4','#ff8a3d'];
+  for(let i=0;i<n;i++){
+    const s=document.createElement('span');s.className='spark';s.textContent=pick(chars);
+    const ang=Math.random()*Math.PI*2,dist=(spread||60)*(0.5+Math.random());
+    s.style.left=x+'px';s.style.top=y+'px';s.style.color=pick(cols);
+    s.style.setProperty('--dx',Math.cos(ang)*dist+'px');s.style.setProperty('--dy',Math.sin(ang)*dist+'px');s.style.setProperty('--r',R(-180,180)+'deg');
+    s.style.animationDuration=(0.7+Math.random()*0.6)+'s';
+    document.body.appendChild(s);setTimeout(()=>s.remove(),1500);
+  }
+}
+function buddyCenter(){const r=$('#buddy').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}
+function initBuddy(){
+  const lvl=levelOf(totalStars(loadHist()));
+  $('#buddyArt').innerHTML=lumiSVG(formOf(lvl));
+  $('#heroLvl').textContent=`⭐ ${FORMS[formOf(lvl)].name} · Level ${lvl}`;
+  $('#heroNext').innerHTML=nextFormHTML(lvl,false);
+  setTimeout(()=>say(pick(['Hi Nithya! Ready to train? ✨','Let\'s power up today! 🔥','Steady and careful wins! 💪']),'jump'),600);
+}
+function refreshLevel(){
+  const lvl=levelOf(totalStars(loadHist()));
+  $('#buddyArt').innerHTML=lumiSVG(formOf(lvl));
+  $('#heroLvl').textContent=`⭐ ${FORMS[formOf(lvl)].name} · Level ${lvl}`;
+  $('#heroNext').innerHTML=nextFormHTML(lvl,false);
+}
+
+/* ---------------- cloud sync (AWS) ----------------
+   Reads once when the page opens, writes once when a quiz finishes.
+   This device keeps a copy, so a quiz done offline is uploaded next time. */
+// No secrets in this file. Each device gets its cloud key from AWS when a parent
+// enters the parent code in the Parent area; the key then lives only in that browser.
+const CLOUD={url:'https://fbhp7aurvumnetkyekchv6pxsa0vastf.lambda-url.ca-central-1.on.aws/'};
+const CKEY='nithyaMathPractice.cloudKey',PKEY='nithyaMathPractice.parentCheck';
+function getKey(){try{return localStorage.getItem(CKEY)||'';}catch(e){return '';}}
+function setKey(k){try{localStorage.setItem(CKEY,k);}catch(e){}}
+let cloudOK=null,lastSync=null;
+function setCloud(state){
+  cloudOK=state==='ok'?true:state==='off'?false:cloudOK;
+  const c=$('#cloudChip');if(!c)return;
+  c.className='cloud'+(state==='off'||state==='setup'?' off':'');
+  c.textContent=state==='ok'?'☁ Saved to cloud':state==='off'?'⚠ Offline: saving on this device':state==='setup'?'☁ Not connected: ask a parent':'☁ Syncing…';
+  const p=$('#cloudParent');
+  if(p)p.textContent=state==='ok'?`☁ Cloud connected · last synced ${new Date(lastSync).toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'})}`:state==='off'?'⚠ Cloud not reachable right now. Progress is kept on this device and will upload automatically next time.':state==='setup'?'This device is not connected to the cloud yet.':'☁ Syncing…';
+}
+async function cloudFetch(method,body){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),9000);
+  try{
+    const k=getKey();if(!k)throw new Error('nokey');
+    const headers={'x-family-key':k};if(body)headers['content-type']='application/json';
+    const r=await fetch(CLOUD.url,{method,headers,body:body?JSON.stringify(body):undefined,signal:ctl.signal,cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return await r.json();
+  }finally{clearTimeout(t);}
+}
+const sameEntry=(a,b)=>a.ts===b.ts; // every quiz keeps its exact finish time, so this is a safe match
+let syncing=null;
+function syncCloud(){
+  if(syncing)return syncing;
+  if(!getKey()){setCloud('setup');return Promise.resolve(false);}
+  setCloud('busy');
+  syncing=(async()=>{
+    try{
+      const remote=await cloudFetch('GET');
+      const rh=Array.isArray(remote.history)?remote.history:[];
+      const local=loadHist(),merged=rh.slice(),up=[];
+      local.forEach(e=>{if(!rh.some(x=>sameEntry(x,e))){merged.push(e);up.push(e);}});
+      merged.sort((a,b)=>a.ts-b.ts);
+      const rs=Array.isArray(remote.gkSeen)?remote.gkSeen:[];
+      const seen=[...new Set([...rs,...loadSeen()])].slice(-150);
+      if(up.length||seen.length!==rs.length)await cloudFetch('POST',{entries:up,gkSeen:seen});
+      saveHist(merged);try{localStorage.setItem(SEEN_KEY,JSON.stringify(seen));}catch(e){}
+      lastSync=Date.now();setCloud('ok');return true;
+    }catch(e){setCloud(String(e&&e.message)==='HTTP 403'?'setup':'off');if(String(e&&e.message)==='HTTP 403')try{localStorage.removeItem(CKEY);}catch(x){}return false;}
+    finally{syncing=null;}
+  })();
+  return syncing;
+}
+const MILESTONES={5:'5 done! Nice and steady! 🔥',10:'10! You\'re powering up! ⚡',15:'Halfway! Keep checking every step ✨',20:'20! Super focus mode! 💫',25:'Only 5 more math questions! 🌟',30:'Math done! Bonus round time 🧠',35:'Brain power rising! 💡',40:'Only 5 left. You\'ve got this! 🌟',45:'All 45 done! Now review like a pro 🔍'};
+let lastMilestone=0;
+
+/* ---------------- state + rendering ---------------- */
+let quiz=buildQuiz(),answers=new Array(quiz.length).fill(''),finished=false,started=Date.now();
+window.__mathQuiz={buildQuiz,get quiz(){return quiz;}}; // used for testing
+
+const views=['quizView','reviewView','resultsView','parentView'];
+let lastView='quizView';
+function show(id){views.forEach(v=>$('#'+v).hidden=v!==id);if(id!=='parentView')lastView=id;
+  $('#buddy').hidden=(id==='parentView'||id==='resultsView');window.scrollTo(0,0);}
+
+$('#today').textContent=new Date().toLocaleDateString('en-CA',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+function inputHtml(q,i){
+  if(q.type==='choice')return `<div class="choices${q.topic==='gk'?' gk':''}">${q.choices.map(c=>`<label class="choice"><input type="radio" name="c${i}" value="${esc(c.v)}" data-i="${i}"><span>${esc(c.label)}</span></label>`).join('')}</div>`;
+  const hint=q.type==='list'?q.hint:(q.hint||'');
+  return `<input class="ans" data-i="${i}" ${q.type==='num'?'inputmode="decimal"':''} autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${q.type==='list'?'e.g. 1, 2, 3':'Your answer'}">${hint?`<div class="hint">${esc(hint)}</div>`:''}`;
+}
+function renderQuiz(){
+  let html='',last=null,stage=0;
+  quiz.forEach((q,i)=>{
+    if(q.topic!==last){
+      html+=q.topic==='gk'?`<div class="gkbanner">🧠 Bonus round: General knowledge<small>15 questions. Every correct answer earns Lumi an extra ⭐</small></div>`
+        :`<h2 class="sect"><span>Stage ${++stage} · ${TNAME[q.topic]}</span></h2>`;
+      last=q.topic;}
+    html+=`<div class="q" id="q${i}"><div class="qnum">Question ${i+1}${q.cat?`<span class="cat">${esc(q.cat)}</span>`:''}</div><div class="qtext">${q.text}</div>${inputHtml(q,i)}</div>`;
+  });
+  $('#quiz').innerHTML=html;updateProgress();
+}
+function updateProgress(){
+  const n=answers.filter(a=>a&&String(a).trim()).length;
+  $('#progText').textContent=`${n} of ${quiz.length} answered`;
+  $('#progFill').style.width=(100*n/quiz.length)+'%';
+  const m=Math.floor(n/5)*5;
+  if(m>lastMilestone&&MILESTONES[m]){
+    lastMilestone=m;say(MILESTONES[m],m===quiz.length?'spin':'jump');
+    const tr=$('.track');tr.classList.remove('pulse');void tr.offsetWidth;tr.classList.add('pulse');
+    const r=tr.getBoundingClientRect();burst(r.left+r.width*n/quiz.length,r.top+7,14,['✦','★','✧'],50);
+  }
+}
+$('#quiz').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){answers[+i]=e.target.value;updateProgress();}});
+$('#quiz').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;answers[+i]=e.target.value;updateProgress();
+  if(e.target.value&&e.target.value.trim()){const r=(e.target.type==='radio'?e.target.nextElementSibling:e.target).getBoundingClientRect();burst(r.right-6,r.top+r.height/2,6,['✦','✧'],34);}});
+
+function answerLabel(q,a){
+  if(!a||!String(a).trim())return null;
+  return q.type==='choice'?q.label(a):a.trim();
+}
+
+/* review */
+$('#toReview').onclick=()=>{
+  const blanks=[];
+  let html='';
+  quiz.forEach((q,i)=>{
+    const a=answerLabel(q,answers[i]);if(a===null)blanks.push(i+1);
+    html+=`<div class="rv"><div class="n">Q${i+1}</div><div><div>${q.text}</div>
+      <div style="margin-top:4px">Your answer: ${a===null?'<span class="yours blank">left blank</span>':`<span class="yours">${esc(a)}</span>`}
+      &nbsp;<a href="#" data-go="${i}">change</a></div></div></div>`;
+  });
+  $('#reviewList').innerHTML=html;
+  $('#blankWarn').innerHTML=blanks.length?`<div class="warnbox">You have ${blanks.length} blank answer${blanks.length>1?'s':''} (question${blanks.length>1?'s':''} ${blanks.join(', ')}). Blank answers are marked wrong.</div>`:'';
+  $('#confirmBox').checked=false;$('#showResults').disabled=true;
+  show('reviewView');
+  setTimeout(()=>say(blanks.length?`${blanks.length} blank! Go fill ${blanks.length>1?'them':'it'} in 👀`:'Check every answer, like a detective 🔍','jump'),300);
+};
+$('#reviewList').addEventListener('click',e=>{
+  const g=e.target.dataset.go;if(g==null)return;e.preventDefault();
+  show('quizView');const el=$('#q'+g);el.scrollIntoView({block:'center'});
+  el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600);
+  const inp=el.querySelector('input');if(inp)inp.focus({preventScroll:true});
+});
+$('#backToQuiz').onclick=()=>show('quizView');
+$('#confirmBox').onchange=e=>{$('#showResults').disabled=!e.target.checked;if(e.target.checked)say('Great checking! Let\'s see your power! ⚡','jump');};
+
+/* results */
+$('#showResults').onclick=()=>{
+  if(!$('#confirmBox').checked)return;
+  finished=true;
+  const res=quiz.map((q,i)=>({q,i,a:answers[i],ok:q.check(answers[i])}));
+  const mathRes=res.filter(r=>r.q.topic!=='gk'),gkRes=res.filter(r=>r.q.topic==='gk');
+  const score=mathRes.filter(r=>r.ok).length,mathTotal=mathRes.length;
+  const gk=[gkRes.filter(r=>r.ok).length,gkRes.length];
+  const topics={};TOPICS.forEach(([k])=>topics[k]=[0,0]);
+  mathRes.forEach(r=>{topics[r.q.topic][1]++;if(r.ok)topics[r.q.topic][0]++;});
+  const pct=Math.round(100*score/mathTotal);
+  $('#resDate').textContent=new Date().toLocaleString('en-CA',{dateStyle:'full',timeStyle:'short'});
+  $('#scoreBig').textContent=`${score} / ${mathTotal}`;
+  $('#scorePct').innerHTML=`math · ${pct}%<br><span style="font-size:18px">🧠 Bonus: <b style="color:var(--ink)">${gk[0]} / ${gk[1]}</b></span>`;
+  $('#scoreMsg').textContent=pct===100?'Perfect score! Every single answer is correct.':pct>=90?'Excellent work! Read through any mistakes below so you don\'t repeat them.'
+    :pct>=75?'Good job! Go through each mistake below and see which step went wrong.'
+    :pct>=50?'A solid effort. Read every explanation below carefully, then try a new quiz tomorrow.'
+    :'Keep going! Read every explanation below slowly. Every mistake is something to learn.';
+  $('#topicBars').innerHTML=TOPICS.map(([k,n])=>{const [c,t]=topics[k],p=t?c/t:0;
+    const col=p>=.8?'var(--good)':p>=.5?'#d99a1e':'var(--bad)';
+    return `<div>${n}</div><div class="t"><div style="width:${Math.max(p*100,3)}%;background:${col}"></div></div><div style="text-align:right;font-weight:600">${c}/${t}</div>`;}).join('')
+    +`<div style="font-weight:700">🧠 General knowledge</div><div class="t"><div style="width:${Math.max(100*gk[0]/gk[1],3)}%;background:#7f5cff"></div></div><div style="text-align:right;font-weight:600">${gk[0]}/${gk[1]}</div>`;
+  const card=r=>{
+    const q=r.q,a=answerLabel(q,r.a);
+    const steps=(q.stepsHtml||q.steps).map(s=>`<li>${s}</li>`).join('');
+    const why=r.ok?'':q.diagnose(r.a);
+    return `<div class="res ${r.ok?'right':'wrong'}">
+      <div class="qnum">Question ${r.i+1} · ${q.cat?'Bonus · '+esc(q.cat):TNAME[q.topic]} &nbsp;<span class="tag ${r.ok?'good':'bad'}">${r.ok?'Correct':'Not quite'}</span></div>
+      <div class="qtext">${q.text}</div>
+      <div class="ansrow"><span>Your answer: <b>${a===null?'(blank)':esc(a)}</b></span>${r.ok?'':`<span>Correct answer: <b>${esc(q.display)}</b></span>`}</div>
+      ${why?`<div class="mistake">💡 ${why}</div>`:''}
+      ${q.topic==='gk'?`<div class="mistake" style="background:#efe9ff">💡 <b>Did you know?</b> ${q.steps[0]}</div>`
+        :r.ok?'':`<div style="font-weight:600;margin-top:6px">How to solve it:</div><ol class="steps">${steps}</ol>`}
+    </div>`;
+  };
+  const wrong=res.filter(r=>!r.ok),right=res.filter(r=>r.ok);
+  $('#wrongHead').hidden=!wrong.length;
+  $('#wrongList').innerHTML=wrong.length?wrong.map(card).join(''):'<div class="panel">Perfect score! Every answer is correct. 🎉</div>';
+  $('#rightHead').textContent=`Questions you got right (${right.length})`;
+  $('#rightWrap').hidden=!right.length;
+  $('#rightList').innerHTML=right.map(card).join('');
+  const hist=loadHist();
+  const before=totalStars(hist),lvlBefore=levelOf(before);
+  saveSeen(gkRes.map(r=>r.q.gkid));
+  hist.push({ts:Date.now(),score,total:mathTotal,gk,secs:Math.round((Date.now()-started)/1000),topics,
+    missed:wrong.map(r=>({n:r.i+1,t:r.q.topic,q:strip(r.q.text),g:answerLabel(r.q,r.a)||'(blank)',c:r.q.display}))});
+  saveHist(hist);
+  syncCloud().then(ok=>{const el=$('#resCloud');if(el){el.textContent=ok?'☁ Saved to the cloud':'⚠ No internet: saved on this device. It will upload next time.';el.style.color=ok?'var(--good)':'var(--warn)';}});
+  const earned=score+gk[0],after=before+earned,lvl=levelOf(after),form=formOf(lvl),evolved=form>formOf(lvlBefore);
+  const into=after%STARS_PER_LEVEL;
+  const line=pct>=90?'WOW! That was legendary! 🌟':pct>=75?'Awesome power, Nithya! 🔥':pct>=50?'Good training! Let\'s learn from the misses 💪':'Every hero trains hard. Let\'s learn together! ✨';
+  $('#bigBuddy').innerHTML=`<div id="bigArt">${lumiSVG(form)}</div><div class="info">
+    <div class="form">${FORMS[form].name} · Level ${lvl}</div>
+    <div style="font-weight:700">${line}</div>
+    <div style="margin-top:6px">+${earned} ⭐ earned today (${score} math + ${gk[0]} bonus) · ${after} ⭐ total</div>
+    <div class="xp"><div id="xpFill"></div></div>
+    <div style="font-size:14px;color:var(--muted)">${STARS_PER_LEVEL-into} ⭐ to Level ${lvl+1}</div>
+    ${lvl>lvlBefore?`<div class="evolve">${evolved?`✨ Lumi evolved into ${FORMS[form].name}! ✨`:`⬆ Level up! Lumi reached Level ${lvl}!`}</div>`:''}
+    ${nextFormHTML(lvl,true)}
+    <div class="rescloud" id="resCloud" style="color:var(--muted)">☁ Saving…</div>
+  </div>`;
+  $('#heroLvl').textContent=`⭐ ${FORMS[form].name} · Level ${lvl}`;
+  $('#heroNext').innerHTML=nextFormHTML(lvl,false);
+  $('#buddyArt').innerHTML=lumiSVG(form);
+  show('resultsView');
+  requestAnimationFrame(()=>{$('#xpFill').style.width=(100*into/STARS_PER_LEVEL)+'%';});
+  const bb=$('#bigBuddy');bb.classList.add('joy',pct>=75||evolved?'spin':'jump');setTimeout(()=>bb.classList.remove('spin','jump'),1200);
+  setTimeout(()=>{const r=$('#bigArt').getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;
+    burst(cx,cy,pct>=80||evolved?40:16,pct>=80?['★','✦','✧','♥','◆']:['✦','✧'],pct>=80?160:90);
+    if(pct>=90||evolved)setTimeout(()=>burst(innerWidth/2,innerHeight/3,40,['★','✦','✧','♥'],220),500);},250);
+};
+$('#newQuiz').onclick=()=>{location.reload();};
+window.addEventListener('beforeunload',e=>{
+  if(!finished&&answers.some(a=>a&&String(a).trim())){e.preventDefault();e.returnValue='';}
+});
+
+/* ---------------- parent area ---------------- */
+let unlocked=false;
+function localParentOK(code){try{const s=JSON.parse(localStorage.getItem(PKEY)||'null');return !!(s&&fnv(s.salt+code)===s.h);}catch(e){return false;}}
+function rememberParent(code){try{const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem(PKEY,JSON.stringify({salt,h:fnv(salt+code)}));}catch(e){}}
+function unlockParent(){unlocked=true;$('#lockBox').hidden=true;$('#summary').hidden=false;renderSummary();syncCloud().then(()=>{renderSummary();refreshLevel();});}
+$('#parentLink').onclick=e=>{e.preventDefault();$('#codeErr').textContent='';$('#codeInput').value='';
+  $('#lockBox').hidden=unlocked;$('#summary').hidden=!unlocked;if(unlocked){renderSummary();syncCloud().then(()=>{renderSummary();refreshLevel();});}show('parentView');};
+$('#leaveParent').onclick=()=>show(lastView);
+$('#codeForm').onsubmit=async e=>{e.preventDefault();
+  const code=$('#codeInput').value.trim(),err=$('#codeErr');if(!code)return;
+  if(getKey()&&localParentOK(code)){err.textContent='';unlockParent();return;}
+  err.style.color='var(--muted)';err.textContent='Checking…';
+  try{
+    const r=await fetch(CLOUD.url,{method:'POST',headers:{'x-parent-code':code},cache:'no-store'});
+    if(r.status===403){err.style.color='';err.textContent='That code is not correct.';return;}
+    const j=r.ok?await r.json():null;if(!j||!j.key)throw new Error('bad');
+    setKey(j.key);rememberParent(code);err.textContent='';unlockParent();
+  }catch(x){err.style.color='';err.textContent='Could not check the code. The first time on each device needs an internet connection.';}
+};
+const SHORT={pv:'Place value',cmp:'Compare',rw:'Round whole',rd:'Round dec.',fac:'Factors',mul:'Multiples',ops:'Order of ops',wp:'Word probs'};
+const cls=p=>p>=.8?'c-good':p>=.5?'c-mid':'c-bad';
+const mins=s=>s==null?'':`${Math.floor(s/60)}m ${String(s%60).padStart(2,'0')}s`;
+function renderSummary(){
+  const h=loadHist().slice().sort((a,b)=>b.ts-a.ts);
+  const t=$('#histTable');
+  if(!h.length){$('#stats').innerHTML='';t.innerHTML='<tr><td style="padding:16px">No quizzes completed yet.</td></tr>';return;}
+  const avg=h.reduce((s,x)=>s+x.score/x.total,0)/h.length,best=Math.max(...h.map(x=>x.score/x.total));
+  const latest=h[0],first=h[h.length-1];
+  const tot={};TOPICS.forEach(([k])=>tot[k]=[0,0]);
+  h.forEach(x=>TOPICS.forEach(([k])=>{const v=x.topics&&x.topics[k];if(v){tot[k][0]+=v[0];tot[k][1]+=v[1];}}));
+  const gkTot=h.reduce((a,x)=>x.gk?[a[0]+x.gk[0],a[1]+x.gk[1]]:a,[0,0]);
+  const weakest=TOPICS.map(([k,n])=>({n,p:tot[k][1]?tot[k][0]/tot[k][1]:1})).sort((a,b)=>a.p-b.p)[0];
+  $('#stats').innerHTML=[
+    ['Quizzes done',h.length],['Average',Math.round(avg*100)+'%'],['Best',Math.round(best*100)+'%'],
+    ['Latest',Math.round(100*latest.score/latest.total)+'%'+(h.length>1?` <span style="font-size:14px;color:var(--muted)">(first: ${Math.round(100*first.score/first.total)}%)</span>`:'')],
+    ['Weakest topic',`<span style="font-size:17px">${weakest.n} · ${Math.round(weakest.p*100)}%</span>`],
+    ['General knowledge',gkTot[1]?Math.round(100*gkTot[0]/gkTot[1])+'%':'—'],
+    ['Lumi',`<span style="font-size:17px">${FORMS[formOf(levelOf(totalStars(h)))].name} · Lvl ${levelOf(totalStars(h))}</span>`]
+  ].map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  let html=`<thead><tr><th>Date</th><th>Math</th><th>%</th>${TOPICS.map(([k])=>`<th>${SHORT[k]}</th>`).join('')}<th>Gen. knowledge</th><th>Time</th></tr></thead><tbody>`;
+  h.forEach((x,i)=>{
+    const d=new Date(x.ts);
+    html+=`<tr class="att" data-r="${i}"><td>${d.toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric',year:'numeric'})} <span style="color:var(--muted)">${d.toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'})}</span></td>
+      <td><b>${x.score}/${x.total}</b></td><td class="${cls(x.score/x.total)}">${Math.round(100*x.score/x.total)}%</td>
+      ${TOPICS.map(([k])=>{const v=x.topics&&x.topics[k];return v&&v[1]?`<td class="${cls(v[0]/v[1])}">${v[0]}/${v[1]}</td>`:'<td>—</td>';}).join('')}
+      ${x.gk&&x.gk[1]?`<td class="${cls(x.gk[0]/x.gk[1])}">${x.gk[0]}/${x.gk[1]}</td>`:'<td>—</td>'}
+      <td>${mins(x.secs)}</td></tr>
+      <tr class="detail" id="det${i}" hidden><td colspan="${TOPICS.length+5}"><div class="detbox">${x.missed&&x.missed.length?'<b>Missed questions:</b><ul style="margin:6px 0">'+x.missed.map(m=>`<li><b>Q${m.n}</b> (${TNAME[m.t]}): ${esc(m.q)} <br>Her answer: <b>${esc(m.g)}</b> · Correct: <b>${esc(m.c)}</b></li>`).join('')+'</ul>':'No mistakes in this quiz.'}</div></td></tr>`;
+  });
+  html+=`<tr class="avg"><td>Average (all)</td><td></td><td class="${cls(avg)}">${Math.round(avg*100)}%</td>${TOPICS.map(([k])=>{const [c,n]=tot[k];const p=n?c/n:0;return n?`<td class="${cls(p)}">${Math.round(p*100)}%</td>`:'<td>—</td>';}).join('')}${gkTot[1]?`<td class="${cls(gkTot[0]/gkTot[1])}">${Math.round(100*gkTot[0]/gkTot[1])}%</td>`:'<td>—</td>'}<td></td></tr></tbody>`;
+  t.innerHTML=html;
+}
+$('#histTable').addEventListener('click',e=>{const tr=e.target.closest('tr.att');if(!tr)return;const d=$('#det'+tr.dataset.r);d.hidden=!d.hidden;});
+$('#csvBtn').onclick=()=>{
+  const h=loadHist().slice().sort((a,b)=>a.ts-b.ts);
+  const rows=[['Date','Time','Score','Total','Percent',...TOPICS.map(([,n])=>n),'General knowledge','Minutes']];
+  h.forEach(x=>{const d=new Date(x.ts);rows.push([d.toLocaleDateString('en-CA'),d.toLocaleTimeString('en-CA',{hour:'2-digit',minute:'2-digit'}),x.score,x.total,Math.round(100*x.score/x.total),...TOPICS.map(([k])=>{const v=(x.topics&&x.topics[k])||[0,0];return `${v[0]}/${v[1]}`;}),x.gk?`${x.gk[0]}/${x.gk[1]}`:'',x.secs!=null?(x.secs/60).toFixed(1):'']);});
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='nithya-math-progress.csv';document.body.appendChild(a);a.click();a.remove();
+};
+
+/* ---------------- backup & restore ---------------- */
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
+$('#backupBtn').onclick=()=>{
+  const d=new Date().toLocaleDateString('en-CA');
+  download(`nithya-math-backup-${d}.json`,JSON.stringify({app:'nithya-math-practice',version:2,exported:Date.now(),history:loadHist(),gkSeen:loadSeen()}),'application/json');
+};
+function csvRows(text){
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+    else if(c==='"')q=true;
+    else if(c===','){row.push(cur);cur='';}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur='';}
+    else cur+=c;}
+  if(cur||row.length){row.push(cur);rows.push(row);}
+  return rows.filter(r=>r.some(c=>c.trim()));
+}
+function parseWhen(date,time){
+  let m=String(date).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/),y,mo,d;
+  if(m){y=+m[1];mo=+m[2];d=+m[3];}
+  else{const t=new Date(date);if(isNaN(t))return null;y=t.getFullYear();mo=t.getMonth()+1;d=t.getDate();}
+  let h=12,mi=0;const tm=String(time||'').match(/(\d{1,2}):(\d{2})\s*([ap])?/i);
+  if(tm){h=+tm[1];mi=+tm[2];if(tm[3]){const pm=tm[3].toLowerCase()==='p';if(pm&&h<12)h+=12;if(!pm&&h===12)h=0;}}
+  return new Date(y,mo-1,d,h,mi).getTime();
+}
+const frac=v=>{const m=String(v||'').match(/(\d+)\s*\/\s*(\d+)/);return m?[+m[1],+m[2]]:null;};
+function fromCSV(text){
+  const rows=csvRows(text);if(rows.length<2)throw new Error('empty');
+  const head=rows[0].map(h=>h.trim().toLowerCase()),col=n=>head.indexOf(n.toLowerCase());
+  if(col('date')<0||col('score')<0)throw new Error('not a progress file');
+  return rows.slice(1).map(r=>{
+    const ts=parseWhen(r[col('date')],col('time')>=0?r[col('time')]:'');
+    const score=parseInt(r[col('score')],10),total=parseInt(r[col('total')],10)||30;
+    if(ts==null||isNaN(score))return null;
+    const topics={};TOPICS.forEach(([k,n])=>{const i=col(n);const f=i>=0?frac(r[i]):null;if(f)topics[k]=f;});
+    const gi=col('general knowledge'),gk=gi>=0?frac(r[gi]):null;
+    const mi=col('minutes'),secs=mi>=0&&r[mi]!==''&&!isNaN(parseFloat(r[mi]))?Math.round(parseFloat(r[mi])*60):null;
+    const e={ts,score,total,topics,secs,missed:[]};if(gk)e.gk=gk;return e;
+  }).filter(Boolean);
+}
+function mergeHistory(incoming){
+  const h=loadHist();let added=0;
+  incoming.forEach(e=>{
+    if(!e||typeof e.ts!=='number'||typeof e.score!=='number')return;
+    if(h.some(x=>Math.abs(x.ts-e.ts)<120000&&x.score===e.score))return; // already there
+    h.push(e);added++;
+  });
+  h.sort((a,b)=>a.ts-b.ts);saveHist(h);return added;
+}
+$('#restoreFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;const msg=$('#restoreMsg');
+  try{
+    const text=await f.text();let entries,seen=[];
+    if(/^\s*[\[{]/.test(text)){const j=JSON.parse(text);entries=Array.isArray(j)?j:j.history;seen=(j&&j.gkSeen)||[];if(!Array.isArray(entries))throw new Error('not a backup');}
+    else entries=fromCSV(text);
+    const added=mergeHistory(entries);
+    if(seen.length)saveSeen(seen);
+    await syncCloud();
+    const lvl=levelOf(totalStars(loadHist()));
+    $('#buddyArt').innerHTML=lumiSVG(formOf(lvl));
+    $('#heroLvl').textContent=`⭐ ${FORMS[formOf(lvl)].name} · Level ${lvl}`;
+    $('#heroNext').innerHTML=nextFormHTML(lvl,false);
+    renderSummary();
+    msg.className='okmsg';msg.textContent=`Restored ${added} quiz${added===1?'':'zes'} (${entries.length-added} already here). Lumi is ${FORMS[formOf(lvl)].name}, Level ${lvl}.`;
+  }catch(err){msg.className='err';msg.textContent='That file could not be read. Choose a backup (.json) or a CSV downloaded from the parent area.';}
+  e.target.value='';
+};
+
+renderQuiz();
+initBuddy();
+syncCloud().then(ok=>{if(ok)refreshLevel();});
+})();
+</script>
+</body>
+</html>
